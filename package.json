@@ -35,6 +35,7 @@
     "url": "https://github.com/4thwithme/showoffer-mcp/issues"
   },
   "author": "ShowOffer (https://showoffer.tech)",
+  "license": "MIT",
   "mcpName": "io.github.4thwithme/showoffer",
   "scripts": {
     "dev": "exit 0",

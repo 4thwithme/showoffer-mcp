@@ -11,6 +11,7 @@ Drawn as the same report as [showoffer.tech](https://showoffer.tech/?utm_source=
 [![npm](https://img.shields.io/npm/v/showoffer?color=6a73fb&label=npm%20showoffer)](https://www.npmjs.com/package/showoffer)
 [![node](https://img.shields.io/badge/node-%E2%89%A522-111111)](https://nodejs.org)
 [![MCP](https://img.shields.io/badge/MCP-stdio-6a73fb)](https://modelcontextprotocol.io)
+[![license](https://img.shields.io/badge/license-MIT-111111)](LICENSE)
 [![runs locally](https://img.shields.io/badge/runs-on%20your%20machine-111111)](#security)
 
 [Install](#install) · [Examples](#examples) · [Prompts](#prompts) · [Tools](#tools) · [Security](#security) · [FAQ](#faq)
@@ -254,5 +255,9 @@ pnpm test
 pnpm build      # dist/cli.js
 pnpm release    # dry run; add --publish to publish to npm
 ```
+
+## License
+
+[MIT](LICENSE). Use it, change it and share it, also in commercial work. Keep the copyright notice.
 
 <div align="center"><sub>Made by <a href="https://showoffer.tech/?utm_source=github&utm_medium=readme&utm_campaign=mcp">ShowOffer.tech</a></sub></div>
