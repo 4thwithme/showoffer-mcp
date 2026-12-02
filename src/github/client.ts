@@ -686,8 +686,24 @@ function errorStatus(err: unknown): number | null {
   return null;
 }
 
+/** A GitHub outage page (HTML) in place of an error message. */
+const HTML_PAGE = /<(?:!doctype|html|head|body)\b/i;
+
 function errorMessage(err: unknown): string {
-  return err instanceof Error ? err.message : 'Unknown error';
+  const message = err instanceof Error ? err.message : 'Unknown error';
+  if (!HTML_PAGE.test(message)) {
+    return message;
+  }
+  const status = errorStatus(err);
+  return `GitHub answered with an error page${status === null ? '' : ` (${String(status)})`}. GitHub may be down; try again in a few minutes.`;
+}
+
+/** What a request throws when GitHub answers without a data object (an outage page). */
+function noDataError(): Error {
+  return Object.assign(
+    new Error('GitHub sent no data. GitHub may be down; try again in a few minutes.'),
+    { status: 502 },
+  );
 }
 
 interface GraphqlErrorShape {
@@ -769,11 +785,16 @@ function createRequest(
       return await withRetry(
         async () => {
           onRequest();
-          return await fn<T>(query, {
+          const data = await fn<T>(query, {
             ...variables,
             headers,
             ...(signal === undefined ? {} : { request: { signal } }),
           });
+          // An outage can answer 200 with an HTML page: no data object. Retried as a 502.
+          if (typeof data !== 'object' || data === null) {
+            throw noDataError();
+          }
+          return data;
         },
         signal,
         retry,
