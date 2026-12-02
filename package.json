@@ -1,6 +1,7 @@
 {
   "name": "showoffer",
-  "version": "0.1.2",
+  "version": "0.1.3",
+  "mcpName": "io.github.4thwithme/showoffer",
   "description": "ShowOffer MCP server: your GitHub pull requests, reviews and time to merge as a report inside Claude Code, Claude Desktop, Cursor, VS Code and other MCP clients. Runs on your machine; your token goes only to api.github.com.",
   "type": "module",
   "bin": {

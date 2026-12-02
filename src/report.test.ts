@@ -107,4 +107,22 @@ describe('version', () => {
     };
     expect(VERSION).toBe(pkg.version);
   });
+
+  it('matches the registry manifests (server.json, gemini-extension.json)', () => {
+    const read = (f: string): unknown =>
+      JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'));
+    const pkg = read('package.json') as { mcpName: string };
+    const server = read('server.json') as {
+      name: string;
+      description: string;
+      version: string;
+      packages: { identifier: string; version: string }[];
+    };
+    const gemini = read('gemini-extension.json') as { version: string };
+    expect(server.name).toBe(pkg.mcpName);
+    expect(server.version).toBe(VERSION);
+    expect(server.packages.map((p) => [p.identifier, p.version])).toEqual([['showoffer', VERSION]]);
+    expect(server.description.length).toBeLessThanOrEqual(100);
+    expect(gemini.version).toBe(VERSION);
+  });
 });

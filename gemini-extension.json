@@ -1,0 +1,11 @@
+{
+  "name": "showoffer",
+  "version": "0.1.3",
+  "description": "Your GitHub PRs, reviews and time to merge as a report you can share. Local; token only to GitHub.",
+  "mcpServers": {
+    "showoffer": {
+      "command": "npx",
+      "args": ["-y", "showoffer"]
+    }
+  }
+}
