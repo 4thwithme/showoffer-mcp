@@ -1,12 +1,13 @@
 /**
- * Where the GitHub token comes from, safest first:
+ * Where the GitHub token comes from, in this order:
  *
  * 1. The OS keychain (macOS Keychain, Windows Credential Manager, Linux Secret Service), filled
- *    by `showoffer login`: GitHub's device flow with the ShowOffer Tech GitHub App. The token
- *    is never in a file, a config or a command line.
- * 2. `gh auth token`: the GitHub CLI, which keeps its token in the same OS keychain.
- * 3. `GITHUB_TOKEN` in the environment, for CI and for people who choose it. It sits in plain
- *    text in the MCP client's config file, so the docs put it last.
+ *    by `showoffer login`: a personal access token (sees every repository it can read), or with
+ *    `--app` a ShowOffer Tech GitHub App token (device flow; sees only the accounts where the app
+ *    is installed). The token is never in a file, a config or a command line.
+ * 2. `GITHUB_TOKEN` in the environment, for CI and for people who choose it. It sits in plain
+ *    text in the MCP client's config file.
+ * 3. `gh auth token`: the GitHub CLI, which keeps its token in the OS keychain.
  *
  * The token goes only to api.github.com (and github.com for the login). It is never logged,
  * printed or sent to a ShowOffer server.
@@ -21,7 +22,7 @@ export const GITHUB_APP_CLIENT_ID = 'Iv23liVscE7POuNPRu8z';
 const KEYCHAIN_SERVICE = 'showoffer';
 const KEYCHAIN_ACCOUNT = 'github-token';
 
-export type TokenSource = 'keychain' | 'gh' | 'env';
+export type TokenSource = 'keychain' | 'env' | 'gh';
 
 export interface StoredToken {
   readonly token: string;
@@ -82,9 +83,9 @@ export type TokenResult =
   | { readonly ok: false; readonly message: string };
 
 export const NO_TOKEN =
-  'No GitHub token. Run `npx showoffer login` in a terminal (stores it in your OS keychain), or sign in with the GitHub CLI (`gh auth login`).';
+  'No GitHub token. Run `npx showoffer login` in a terminal and paste a personal access token (stored in your OS keychain), or sign in with the GitHub CLI (`gh auth login`).';
 
-/** The first token found in the keychain, gh, then the environment. */
+/** The first token found in the keychain, the environment, then gh. */
 export async function resolveToken(deps: TokenDeps): Promise<TokenResult> {
   let expired = false;
   let stored: StoredToken | null = null;
@@ -99,13 +100,13 @@ export async function resolveToken(deps: TokenDeps): Promise<TokenResult> {
     }
     expired = true;
   }
-  const gh = await deps.gh();
-  if (gh !== null) {
-    return { ok: true, token: gh, source: 'gh' };
-  }
   const env = deps.env['GITHUB_TOKEN']?.trim() ?? '';
   if (env !== '') {
     return { ok: true, token: env, source: 'env' };
+  }
+  const gh = await deps.gh();
+  if (gh !== null) {
+    return { ok: true, token: gh, source: 'gh' };
   }
   return {
     ok: false,
@@ -113,6 +114,20 @@ export async function resolveToken(deps: TokenDeps): Promise<TokenResult> {
       ? 'Your ShowOffer sign-in expired. Run `npx showoffer login` in a terminal again.'
       : NO_TOKEN,
   };
+}
+
+/** What kind of token it is, from GitHub's prefixes; for `showoffer status` only. */
+export function tokenKind(token: string): string {
+  if (token.startsWith('ghp_') || token.startsWith('github_pat_')) {
+    return 'personal access token';
+  }
+  if (token.startsWith('ghu_')) {
+    return 'ShowOffer Tech GitHub App';
+  }
+  if (token.startsWith('gho_')) {
+    return 'OAuth token';
+  }
+  return 'token';
 }
 
 export const defaultTokenDeps = (): TokenDeps => ({
@@ -167,7 +182,7 @@ async function postForm<T>(f: typeof fetch, url: string, body: Record<string, st
 /** GitHub's codes as next steps for the person. */
 function loginError(code: string, description: string | undefined): string {
   if (code === 'device_flow_disabled') {
-    return 'Sign-in from the terminal is not turned on for ShowOffer yet. Use the GitHub CLI meanwhile: `gh auth login`.';
+    return 'Sign-in with the ShowOffer GitHub App is off. Run `npx showoffer login` and paste a personal access token.';
   }
   return description ?? code;
 }
@@ -217,7 +232,7 @@ export async function deviceLogin(
       case 'access_denied':
         throw new Error('Sign-in was cancelled on GitHub.');
       case 'expired_token':
-        throw new Error('The code expired. Run `npx showoffer login` again.');
+        throw new Error('The code expired. Run `npx showoffer login --app` again.');
       default:
         throw new Error(
           reply.error === undefined
@@ -226,5 +241,63 @@ export async function deviceLogin(
         );
     }
   }
-  throw new Error('The code expired. Run `npx showoffer login` again.');
+  throw new Error('The code expired. Run `npx showoffer login --app` again.');
+}
+
+// ---------------------------------------------------------------------------
+// Personal access token login
+// ---------------------------------------------------------------------------
+
+/** A classic token with the scopes the scan reads; the same link as the site's Connect step. */
+export const PAT_URL =
+  'https://github.com/settings/tokens/new?scopes=repo,read:org,read:user&description=ShowOffer%20MCP';
+
+/** Classic scopes the scan needs, and what is missing without each. */
+const PAT_SCOPES: readonly (readonly [string, string])[] = [
+  ['repo', 'private repositories'],
+  ['read:org', 'organisation repositories'],
+];
+
+export interface PatCheck {
+  readonly login: string;
+  /** Lines for the person: scopes a classic token misses. Fine-grained tokens get none. */
+  readonly warnings: readonly string[];
+}
+
+/** Checks a pasted token with GitHub (`GET /user`). Throws a readable message. */
+export async function checkPat(f: typeof fetch, raw: string): Promise<PatCheck> {
+  const token = raw.trim();
+  if (token === '' || /\s/.test(token)) {
+    throw new Error('No token pasted. Run `npx showoffer login` again and paste one token.');
+  }
+  const res = await f('https://api.github.com/user', {
+    headers: {
+      Accept: 'application/vnd.github+json',
+      Authorization: `Bearer ${token}`,
+      'User-Agent': 'showoffer-mcp',
+    },
+  });
+  if (res.status === 401) {
+    throw new Error(
+      'GitHub does not accept this token. Check that you copied all of it and that it has not expired.',
+    );
+  }
+  if (!res.ok) {
+    throw new Error(`GitHub answered ${String(res.status)} when the token was checked. Try again.`);
+  }
+  const user = (await res.json().catch(() => null)) as { login?: unknown } | null;
+  const login = typeof user?.login === 'string' ? user.login : 'unknown';
+  // Classic tokens list their scopes in this header; fine-grained tokens send none.
+  const header = res.headers.get('x-oauth-scopes');
+  const scopes = new Set((header ?? '').split(',').map((x) => x.trim()));
+  const warnings =
+    header === null
+      ? []
+      : PAT_SCOPES.filter(
+          ([scope]) => !scopes.has(scope) && !(scope === 'read:org' && scopes.has('admin:org')),
+        ).map(
+          ([scope, what]) =>
+            `The token has no "${scope}" scope, so the scan does not see your ${what}.`,
+        );
+  return { login, warnings };
 }

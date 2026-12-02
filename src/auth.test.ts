@@ -1,6 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { deviceLogin, NO_TOKEN, resolveToken, type StoredToken, type TokenDeps } from './auth.ts';
+import {
+  checkPat,
+  deviceLogin,
+  NO_TOKEN,
+  resolveToken,
+  type StoredToken,
+  type TokenDeps,
+  tokenKind,
+} from './auth.ts';
 
 const NOW = Date.parse('2026-12-02T12:00:00Z');
 
@@ -26,21 +34,22 @@ describe('resolveToken', () => {
     expect(r).toEqual({ ok: true, token: 'kc', source: 'keychain' });
   });
 
-  it('skips an expired keychain token for gh', async () => {
+  it('skips an expired keychain token for GITHUB_TOKEN', async () => {
     const r = await resolveToken(
       deps({
         stored: { token: 'kc', expiresAt: '2026-12-01T00:00:00Z' },
         gh: async () => Promise.resolve('gh'),
+        env: { GITHUB_TOKEN: ' env ' },
       }),
     );
-    expect(r).toEqual({ ok: true, token: 'gh', source: 'gh' });
+    expect(r).toEqual({ ok: true, token: 'env', source: 'env' });
   });
 
-  it('falls back to GITHUB_TOKEN last', async () => {
-    expect(await resolveToken(deps({ env: { GITHUB_TOKEN: ' env ' } }))).toEqual({
+  it('falls back to gh last', async () => {
+    expect(await resolveToken(deps({ gh: async () => Promise.resolve('gh') }))).toEqual({
       ok: true,
-      token: 'env',
-      source: 'env',
+      token: 'gh',
+      source: 'gh',
     });
   });
 
@@ -140,6 +149,53 @@ describe('deviceLogin', () => {
         now: () => NOW,
         show: vi.fn(),
       }),
-    ).rejects.toThrow('gh auth login');
+    ).rejects.toThrow('personal access token');
+  });
+});
+
+describe('tokenKind', () => {
+  it('names the token by its prefix', () => {
+    expect(tokenKind('ghp_x')).toBe('personal access token');
+    expect(tokenKind('github_pat_x')).toBe('personal access token');
+    expect(tokenKind('ghu_x')).toBe('ShowOffer Tech GitHub App');
+    expect(tokenKind('x')).toBe('token');
+  });
+});
+
+describe('checkPat', () => {
+  function reply(status: number, scopes: string | null, login = 'octo'): typeof fetch {
+    return vi.fn(async () =>
+      Promise.resolve(
+        new Response(JSON.stringify({ login }), {
+          status,
+          headers: scopes === null ? {} : { 'x-oauth-scopes': scopes },
+        }),
+      ),
+    );
+  }
+
+  it('sends the token only to api.github.com and returns the login', async () => {
+    const f = reply(200, 'repo, read:org, read:user');
+    expect(await checkPat(f, ' ghp_abc \n')).toEqual({ login: 'octo', warnings: [] });
+    const call = (f as unknown as { mock: { calls: [string, RequestInit][] } }).mock.calls[0];
+    expect(call?.[0]).toBe('https://api.github.com/user');
+    expect(JSON.stringify(call?.[1].headers)).toContain('Bearer ghp_abc');
+  });
+
+  it('warns about missing classic scopes', async () => {
+    const r = await checkPat(reply(200, 'read:user'), 'ghp_abc');
+    expect(r.warnings).toHaveLength(2);
+    expect(r.warnings.join(' ')).toContain('private repositories');
+  });
+
+  it('gives fine-grained tokens no scope warnings', async () => {
+    expect((await checkPat(reply(200, null), 'github_pat_abc')).warnings).toEqual([]);
+  });
+
+  it('refuses an empty paste and a token GitHub rejects, without the token in the message', async () => {
+    await expect(checkPat(reply(200, ''), '  ')).rejects.toThrow('No token pasted');
+    const err: unknown = await checkPat(reply(401, null), 'ghp_secret').catch((e: unknown) => e);
+    expect(String(err)).toContain('does not accept');
+    expect(String(err)).not.toContain('ghp_secret');
   });
 });

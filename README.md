@@ -14,7 +14,7 @@ Drawn as the same report as [showoffer.tech](https://showoffer.tech/?utm_source=
 [![license](https://img.shields.io/badge/license-MIT-111111)](LICENSE)
 [![runs locally](https://img.shields.io/badge/runs-on%20your%20machine-111111)](#security)
 
-[Install](#install) · [Examples](#examples) · [Prompts](#prompts) · [Tools](#tools) · [Security](#security) · [FAQ](#faq)
+[Install](#install) · [Token](#github-token) · [Examples](#examples) · [Prompts](#prompts) · [Tools](#tools) · [Security](#security) · [FAQ](#faq)
 
 <img src="docs/report-social-year.png" width="860" alt="A ShowOffer social post report made by the MCP server: profile, contribution calendar, radar and PRs merged">
 
@@ -34,17 +34,17 @@ You need [Node.js 22+](https://nodejs.org). Chrome, Edge, Brave or Chromium draw
 
 ### Claude Code (CLI)
 
-<img src="docs/install-claude-code.gif" width="860" alt="Install in Claude Code: npx showoffer login, claude mcp add showoffer, then ask for a report">
+<img src="docs/install-claude-code.gif" width="860" alt="Install in Claude Code: npx showoffer login with a personal access token, claude mcp add showoffer, then ask for a report">
 
 <sub>[Watch as MP4](docs/install-claude-code.mp4)</sub>
 
-1. Sign in to GitHub, once:
+1. Save a GitHub token, once:
 
    ```bash
    npx showoffer login
    ```
 
-   Open the link, type the code and approve on GitHub. The token goes into your OS keychain.
+   Paste a [personal access token](https://github.com/settings/tokens/new?scopes=repo,read:org,read:user&description=ShowOffer%20MCP) (classic, scopes `repo`, `read:org`, `read:user`). The input is hidden. The server checks the token with GitHub and puts it into your OS keychain.
 
 2. Add the server:
 
@@ -56,11 +56,11 @@ You need [Node.js 22+](https://nodejs.org). Chrome, Edge, Brave or Chromium draw
 
 ### Claude Desktop
 
-<img src="docs/install-claude-desktop.gif" width="860" alt="Install in Claude Desktop: sign in, Settings, Developer, Edit Config, add showoffer, ask for a report">
+<img src="docs/install-claude-desktop.gif" width="860" alt="Install in Claude Desktop: save a token, Settings, Developer, Edit Config, add showoffer, ask for a report">
 
 <sub>[Watch as MP4](docs/install-claude-desktop.mp4)</sub>
 
-1. Sign in to GitHub once, in a terminal: `npx showoffer login`.
+1. Save a GitHub token once, in a terminal: `npx showoffer login`.
 2. In Claude Desktop, open **Settings → Developer → Edit Config**.
 3. Add `showoffer` to `claude_desktop_config.json` and save the file:
 
@@ -130,17 +130,20 @@ gemini mcp add showoffer npx -y showoffer
 
 </details>
 
-### Sign in to GitHub
+### GitHub token
 
 The server takes the first token it finds, in this order:
 
-| Order | Source            | How to set it         | Where the token is               |
-| ----- | ----------------- | --------------------- | -------------------------------- |
-| 1     | ShowOffer sign-in | `npx showoffer login` | OS keychain                      |
-| 2     | GitHub CLI        | `gh auth login`       | OS keychain (by `gh`)            |
-| 3     | Environment       | `GITHUB_TOKEN`        | Plain text in your client config |
+| Order | Source            | How to set it               | Sees                                                      | Where the token is               |
+| ----- | ----------------- | --------------------------- | --------------------------------------------------------- | -------------------------------- |
+| 1     | ShowOffer sign-in | `npx showoffer login`       | Every repository the personal access token reads          | OS keychain                      |
+|       |                   | `npx showoffer login --app` | Accounts where the ShowOffer Tech GitHub App is installed | OS keychain                      |
+| 2     | Environment       | `GITHUB_TOKEN`              | What the token reads                                      | Plain text in your client config |
+| 3     | GitHub CLI        | `gh auth login`             | What your `gh` token reads                                | OS keychain (by `gh`)            |
 
-Use 1 or 2. Use `GITHUB_TOKEN` only in CI. `npx showoffer status` shows which source is in use. `npx showoffer logout` removes the stored token.
+- **Personal access token (default).** Make a [classic token](https://github.com/settings/tokens/new?scopes=repo,read:org,read:user&description=ShowOffer%20MCP) with `repo`, `read:org` and `read:user`. Without `repo` the scan does not see private repositories; without `read:org`, organisation repositories. The server never writes to GitHub. For a read-only token, make a fine-grained token with read-only Contents, Pull requests, Issues and Metadata on the repositories you choose. You can also pipe the token: `gh auth token | npx showoffer login`.
+- **GitHub App (`--app`).** Open the link, type the code and approve on GitHub. No token to copy, but the scan sees only the accounts where you install the ShowOffer Tech GitHub App.
+- Use `GITHUB_TOKEN` only in CI. `npx showoffer status` shows the source and the kind of token. `npx showoffer logout` removes the stored token.
 
 ## Examples
 
@@ -212,7 +215,7 @@ If a widget id is unknown or a widget does not fit, the server leaves it out and
 - **No ShowOffer server.** There is no telemetry and no analytics. The only links go to showoffer.tech: the QR code and the links in the answers.
 - **Local drawing.** A headless browser draws the report, with a new, empty profile each time. The server sends DevTools commands over a private pipe, so the browser opens no debugging port. The report page comes from a server on `127.0.0.1` that serves only the files of the report renderer. Your scan goes only into that local page.
 - **Your files.** Reports can name private repositories. The report folder is made with mode `0700` and each file with mode `0600`. The server refuses a folder that is a link or that another user owns.
-- **Access.** With `showoffer login`, the server sees the repositories where you install the ShowOffer Tech GitHub App. With `gh`, it sees what your `gh` token can read.
+- **Access.** With `showoffer login`, the server sees what your personal access token can read. With `showoffer login --app`, it sees the accounts where you install the ShowOffer Tech GitHub App. The login checks a pasted token only with `api.github.com` and never prints it.
 
 You can report a security problem through [GitHub private reporting](https://github.com/4thwithme/showoffer-mcp/security/advisories/new).
 
