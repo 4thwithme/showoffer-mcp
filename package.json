@@ -1,0 +1,63 @@
+{
+  "name": "showoffer",
+  "version": "0.1.0",
+  "description": "ShowOffer MCP server: your GitHub pull requests, reviews and time to merge as a report inside Claude Code, Claude Desktop, Cursor, VS Code and other MCP clients. Runs on your machine; your token goes only to api.github.com.",
+  "type": "module",
+  "bin": {
+    "showoffer": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "assets",
+    "renderer"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "github",
+    "github-stats",
+    "pull-requests",
+    "code-review",
+    "developer-metrics",
+    "performance-review",
+    "claude",
+    "cursor"
+  ],
+  "homepage": "https://showoffer.tech",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/4thwithme/showoffer-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/4thwithme/showoffer-mcp/issues"
+  },
+  "author": "ShowOffer (https://showoffer.tech)",
+  "mcpName": "io.github.4thwithme/showoffer",
+  "scripts": {
+    "dev": "exit 0",
+    "build": "node scripts/build.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "start": "node dist/cli.js",
+    "sync": "node scripts/sync.ts",
+    "release": "node scripts/release.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@napi-rs/keyring": "^2.1.2",
+    "@octokit/graphql": "^9.0.5",
+    "@resvg/resvg-js": "^2.6.2",
+    "qrcode-generator": "^2.0.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tsconfig/strictest": "^2.0.8",
+    "@types/node": "^26.6.6",
+    "esbuild": "^0.28.2",
+    "typescript": "~5.9.3",
+    "vitest": "^5.0.5"
+  }
+}

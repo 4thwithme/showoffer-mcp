@@ -1,0 +1,6 @@
+node_modules
+dist
+coverage
+*.tgz
+# Built from the main repository (pnpm mcp:build); ships in the npm package.
+renderer
