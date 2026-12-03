@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { loadCatalog, presetStyle, type FormatId, type PresetName } from './catalog.ts';
+import { envValue } from './env.ts';
 import { NoChromeError, renderPages } from './pages.ts';
 import { svgToPng } from './render.ts';
 import { reportSvg } from './report.ts';
@@ -30,7 +31,7 @@ export interface ReportFiles {
 
 /** Where the files go: `SHOWOFFER_OUT`, else a `showoffer` folder in the temp folder. */
 function outDir(): string {
-  return process.env['SHOWOFFER_OUT'] ?? join(tmpdir(), 'showoffer');
+  return envValue(process.env, 'SHOWOFFER_OUT') ?? join(tmpdir(), 'showoffer');
 }
 
 /**

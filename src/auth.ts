@@ -16,6 +16,8 @@ import { execFile } from 'node:child_process';
 
 import { Entry } from '@napi-rs/keyring';
 
+import { envValue } from './env.ts';
+
 /** The ShowOffer Tech GitHub App (prod). Public: a client id is not a secret. */
 export const GITHUB_APP_CLIENT_ID = 'Iv23liVscE7POuNPRu8z';
 
@@ -100,8 +102,8 @@ export async function resolveToken(deps: TokenDeps): Promise<TokenResult> {
     }
     expired = true;
   }
-  const env = deps.env['GITHUB_TOKEN']?.trim() ?? '';
-  if (env !== '') {
+  const env = envValue(deps.env, 'GITHUB_TOKEN');
+  if (env !== undefined) {
     return { ok: true, token: env, source: 'env' };
   }
   const gh = await deps.gh();

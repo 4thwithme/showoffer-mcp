@@ -10,6 +10,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { envValue } from './env.ts';
+
 import type { Readable, Writable } from 'node:stream';
 
 /** Where browsers live on macOS, Windows and Linux; `SHOWOFFER_CHROME` wins. */
@@ -17,7 +19,7 @@ export function chromeCandidates(
   env: Readonly<Record<string, string | undefined>>,
   platform: NodeJS.Platform,
 ): readonly string[] {
-  const own = env['SHOWOFFER_CHROME'];
+  const own = envValue(env, 'SHOWOFFER_CHROME');
   const list: string[] = own === undefined ? [] : [own];
   if (platform === 'darwin') {
     list.push(

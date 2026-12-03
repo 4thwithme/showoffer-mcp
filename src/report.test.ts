@@ -129,6 +129,24 @@ describe('version', () => {
       plugins: { name: string; source: string; version: string }[];
     };
     expect(plugin.version).toBe(VERSION);
+    const mcpb = read('mcpb/manifest.json') as {
+      name: string;
+      version: string;
+      description: string;
+      tools: { name: string }[];
+    };
+    expect([mcpb.name, mcpb.version, mcpb.description]).toEqual([
+      'showoffer',
+      VERSION,
+      server.description,
+    ]);
+    expect(mcpb.tools.map((t) => t.name)).toEqual([
+      'scan_github',
+      'render_report',
+      'list_widgets',
+      'explain_metric',
+      'report_link',
+    ]);
     expect(market.plugins).toEqual([
       expect.objectContaining({ name: plugin.name, source: './plugin', version: VERSION }),
     ]);

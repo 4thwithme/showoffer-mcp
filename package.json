@@ -44,7 +44,8 @@
     "test": "vitest run",
     "start": "node dist/cli.js",
     "sync": "node scripts/sync.ts",
-    "release": "node scripts/release.ts"
+    "release": "node scripts/release.ts",
+    "mcpb": "node scripts/mcpb.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

@@ -16,7 +16,7 @@ Drawn as the same report as [showoffer.tech](https://showoffer.tech/?utm_source=
 [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.4thwithme%2Fshowoffer-6a73fb)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.4thwithme/showoffer)
 [![ShowOffer MCP server on Glama](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp/badges/score.svg)](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp)
 
-[Install](#install) · [Plugin](#claude-code-plugin) · [Token](#github-token) · [Directories](#mcp-directories) · [Examples](#examples) · [Prompts](#prompts) · [Tools](#tools) · [Security](#security) · [FAQ](#faq)
+[Install](#install) · [Plugin](#claude-code-plugin) · [Desktop extension](#claude-desktop-extension) · [Token](#github-token) · [Directories](#mcp-directories) · [Examples](#examples) · [Prompts](#prompts) · [Tools](#tools) · [Security](#security) · [FAQ](#faq)
 
 <img src="docs/report-social-year.png" width="860" alt="A ShowOffer social post report made by the MCP server: profile, contribution calendar, radar and PRs merged">
 
@@ -74,7 +74,18 @@ claude plugin install showoffer@showoffer
 
 In a session, `/plugin install showoffer --marketplace 4thwithme/showoffer-mcp` does both in one step. Save a token with `npx showoffer login` first, as in step 1 above.
 
-### Claude Desktop
+### Claude Desktop extension
+
+One file, no terminal and no config file. It works on macOS and Windows.
+
+1. Download [`showoffer.mcpb`](https://github.com/4thwithme/showoffer-mcp/releases/latest/download/showoffer.mcpb) from the latest release.
+2. Double-click it, or drag it into **Claude Desktop → Settings → Extensions**, then click **Install**.
+3. Paste a [personal access token](https://github.com/settings/tokens/new?scopes=repo,read:org,read:user&description=ShowOffer%20MCP) (classic, scopes `repo`, `read:org`, `read:user`) into **GitHub token**. Claude keeps it in your OS keychain. Leave it empty if you saved one with `npx showoffer login`.
+4. Pick the **Report folder** for the PNG and PDF files (default: Downloads), turn the extension on and ask: _"Make my GitHub report for the last 12 months, one page, with legends."_
+
+The extension runs the same server on Claude Desktop's own Node.js.
+
+### Claude Desktop (config file)
 
 <img src="docs/install-claude-desktop.gif" width="860" alt="Install in Claude Desktop: save a token, Settings, Developer, Edit Config, add showoffer, ask for a report">
 
