@@ -1,9 +1,9 @@
 interface:
-  display_name: "GitHub Review Stats"
-  short_description: "Your PRs, reviews and time to merge as a report for a self-review, promotion or CV"
-  icon_small: "../../assets/icon-small.svg"
-  icon_large: "../../assets/icon.png"
-  brand_color: "#6A73FB"
-  default_prompt: "Use $github-review-stats to make my self-review report for the last 12 months."
+  display_name: 'GitHub Review Stats'
+  short_description: 'Your PRs, reviews and time to merge as a report for a self-review, promotion or CV'
+  icon_small: '../../assets/icon-small.svg'
+  icon_large: '../../assets/icon.png'
+  brand_color: '#6A73FB'
+  default_prompt: 'Use $github-review-stats to make my self-review report for the last 12 months.'
 policy:
   allow_implicit_invocation: true
