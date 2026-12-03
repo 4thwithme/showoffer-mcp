@@ -38,9 +38,16 @@ export interface TokenStore {
   readonly clear: () => boolean;
 }
 
+/** What `login` and `logout` say when the machine has no OS keychain to keep the token in. */
+export const NO_KEYCHAIN_MESSAGE =
+  'No OS keychain found to keep the token in (on Linux: Secret Service, from GNOME Keyring or KWallet). Set GITHUB_TOKEN to your token in the MCP client config instead, or sign in with the GitHub CLI (gh auth login): the server uses either.';
+
+type KeychainEntry = Pick<Entry, 'getPassword' | 'setPassword' | 'deleteCredential'>;
+
 /** The OS keychain entry `showoffer` / `github-token`, as JSON `{ token, expiresAt }`. */
-export function keychainStore(): TokenStore {
-  const entry = (): Entry => new Entry(KEYCHAIN_SERVICE, KEYCHAIN_ACCOUNT);
+export function keychainStore(
+  entry: () => KeychainEntry = () => new Entry(KEYCHAIN_SERVICE, KEYCHAIN_ACCOUNT),
+): TokenStore {
   return {
     get: () => {
       const raw = entry().getPassword();
@@ -57,9 +64,19 @@ export function keychainStore(): TokenStore {
       }
     },
     set: (t) => {
-      entry().setPassword(JSON.stringify(t));
+      try {
+        entry().setPassword(JSON.stringify(t));
+      } catch {
+        throw new Error(NO_KEYCHAIN_MESSAGE);
+      }
     },
-    clear: () => entry().deleteCredential(),
+    clear: () => {
+      try {
+        return entry().deleteCredential();
+      } catch {
+        throw new Error(NO_KEYCHAIN_MESSAGE);
+      }
+    },
   };
 }
 

@@ -8,6 +8,8 @@ import {
   type StoredToken,
   type TokenDeps,
   tokenKind,
+  keychainStore,
+  NO_KEYCHAIN_MESSAGE,
 } from './auth.ts';
 
 const NOW = Date.parse('2026-12-02T12:00:00Z');
@@ -197,5 +199,43 @@ describe('checkPat', () => {
     const err: unknown = await checkPat(reply(401, null), 'ghp_secret').catch((e: unknown) => e);
     expect(String(err)).toContain('does not accept');
     expect(String(err)).not.toContain('ghp_secret');
+  });
+});
+
+describe('keychainStore', () => {
+  const broken = {
+    getPassword: (): string | null => {
+      throw new Error('Platform secure storage failure: no Secret Service');
+    },
+    setPassword: (): void => {
+      throw new Error('Platform secure storage failure: no Secret Service');
+    },
+    deleteCredential: (): boolean => {
+      throw new Error('Platform secure storage failure: no Secret Service');
+    },
+  };
+
+  it('says how to go on when there is no keychain to save to or delete from', () => {
+    const store = keychainStore(() => broken);
+    expect(() => {
+      store.set({ token: 'ghp_x', expiresAt: null });
+    }).toThrow(NO_KEYCHAIN_MESSAGE);
+    expect(() => store.clear()).toThrow(NO_KEYCHAIN_MESSAGE);
+    expect(NO_KEYCHAIN_MESSAGE).toContain('GITHUB_TOKEN');
+    expect(NO_KEYCHAIN_MESSAGE).toContain('gh auth login');
+  });
+
+  it('keeps the token as JSON', () => {
+    let saved = '';
+    const store = keychainStore(() => ({
+      getPassword: () => saved,
+      setPassword: (v: string) => {
+        saved = v;
+      },
+      deleteCredential: () => true,
+    }));
+    store.set({ token: 'ghp_x', expiresAt: null });
+    expect(store.get()).toEqual({ token: 'ghp_x', expiresAt: null });
+    expect(store.clear()).toBe(true);
   });
 });

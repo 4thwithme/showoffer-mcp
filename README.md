@@ -174,6 +174,7 @@ The server takes the first token it finds, in this order:
 
 - **Personal access token (default).** Make a [classic token](https://github.com/settings/tokens/new?scopes=repo,read:org,read:user&description=ShowOffer%20MCP) with `repo`, `read:org` and `read:user`. Without `repo` the scan does not see private repositories; without `read:org`, organisation repositories. The server never writes to GitHub. For a read-only token, make a fine-grained token with read-only Contents, Pull requests, Issues and Metadata on the repositories you choose. You can also pipe the token: `gh auth token | npx showoffer login`.
 - **GitHub App (`--app`).** Open the link, type the code and approve on GitHub. No token to copy, but the scan sees only the accounts where you install the ShowOffer Tech GitHub App.
+- **OS keychain:** macOS Keychain, Windows Credential Manager, or Secret Service on Linux (GNOME Keyring, KWallet). A Linux machine without one (a server, a container) cannot save a token with `login`: use `GITHUB_TOKEN` or `gh auth login` there.
 - Use `GITHUB_TOKEN` only in CI. `npx showoffer status` shows the source and the kind of token. `npx showoffer logout` removes the stored token.
 
 ### MCP directories
