@@ -1,0 +1,27 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "showoffer",
+  "description": "ShowOffer for Claude Code: your GitHub pull requests, reviews and time to merge as a report you can share.",
+  "owner": {
+    "name": "ShowOffer",
+    "email": "feedback@showoffer.tech",
+    "url": "https://showoffer.tech"
+  },
+  "plugins": [
+    {
+      "name": "showoffer",
+      "description": "Your GitHub PRs, reviews and time to merge as a report for a self-review, promotion case, CV or post. Runs locally; your token goes only to GitHub.",
+      "source": "./plugin",
+      "version": "0.1.3",
+      "author": {
+        "name": "ShowOffer",
+        "url": "https://showoffer.tech"
+      },
+      "homepage": "https://showoffer.tech?utm_source=mcp&utm_medium=plugin&utm_campaign=claude-code",
+      "repository": "https://github.com/4thwithme/showoffer-mcp",
+      "license": "MIT",
+      "category": "productivity",
+      "keywords": ["github", "github-stats", "pull-requests", "code-review", "performance-review"]
+    }
+  ]
+}

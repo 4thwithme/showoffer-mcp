@@ -56,6 +56,20 @@ You need [Node.js 22+](https://nodejs.org). Chrome, Edge, Brave or Chromium draw
 
 3. Start `claude` and ask: _"Make my GitHub report for the last 12 months as a social post, year preset."_
 
+### Claude Code plugin
+
+The plugin adds the server and a skill, `github-review-stats`, that picks the period, format and preset for a self-review, promotion case, CV or post.
+
+```bash
+claude plugin marketplace add 4thwithme/showoffer-mcp
+```
+
+```bash
+claude plugin install showoffer@showoffer
+```
+
+In a session, `/plugin install showoffer --marketplace 4thwithme/showoffer-mcp` does both in one step. Save a token with `npx showoffer login` first, as in step 1 above.
+
 ### Claude Desktop
 
 <img src="docs/install-claude-desktop.gif" width="860" alt="Install in Claude Desktop: save a token, Settings, Developer, Edit Config, add showoffer, ask for a report">
@@ -154,6 +168,7 @@ The server takes the first token it finds, in this order:
 | Official MCP Registry | [`io.github.4thwithme/showoffer`](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.4thwithme/showoffer) | Listed                       |
 | Glama                 | [glama.ai/mcp/servers/4thwithme/showoffer-mcp](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp)                        | Listed                       |
 | npm                   | [npmjs.com/package/showoffer](https://www.npmjs.com/package/showoffer)                                                      | Published                    |
+| Claude Code plugin    | [`showoffer@showoffer`](https://github.com/4thwithme/showoffer-mcp/tree/main/plugin)                                        | Published                    |
 | Awesome MCP Servers   | [punkpeye/awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers#version-control)                             | In review                    |
 | TensorBlock MCP Index | [TensorBlock/awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/version-control.md)     | In review                    |
 | Awesome MCP List      | [MobinX/awesome-mcp-list](https://github.com/MobinX/awesome-mcp-list#-developer-tools)                                      | In review                    |

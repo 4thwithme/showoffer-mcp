@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "showoffer": {
+      "command": "npx",
+      "args": ["-y", "showoffer"]
+    }
+  }
+}

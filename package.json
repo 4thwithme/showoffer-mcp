@@ -37,7 +37,6 @@
   },
   "author": "ShowOffer (https://showoffer.tech)",
   "license": "MIT",
-  "mcpName": "io.github.4thwithme/showoffer",
   "scripts": {
     "dev": "exit 0",
     "build": "node scripts/build.ts",

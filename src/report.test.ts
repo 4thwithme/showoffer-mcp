@@ -108,7 +108,7 @@ describe('version', () => {
     expect(VERSION).toBe(pkg.version);
   });
 
-  it('matches the registry manifests (server.json, gemini-extension.json)', () => {
+  it('matches the registry manifests (server.json, gemini-extension.json, Claude Code plugin)', () => {
     const read = (f: string): unknown =>
       JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'));
     const pkg = read('package.json') as { mcpName: string };
@@ -124,5 +124,13 @@ describe('version', () => {
     expect(server.packages.map((p) => [p.identifier, p.version])).toEqual([['showoffer', VERSION]]);
     expect(server.description.length).toBeLessThanOrEqual(100);
     expect(gemini.version).toBe(VERSION);
+    const plugin = read('plugin/.claude-plugin/plugin.json') as { name: string; version: string };
+    const market = read('.claude-plugin/marketplace.json') as {
+      plugins: { name: string; source: string; version: string }[];
+    };
+    expect(plugin.version).toBe(VERSION);
+    expect(market.plugins).toEqual([
+      expect.objectContaining({ name: plugin.name, source: './plugin', version: VERSION }),
+    ]);
   });
 });
