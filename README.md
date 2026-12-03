@@ -200,7 +200,7 @@ The server takes the first token it finds, in this order:
 | npm                   | [npmjs.com/package/showoffer](https://www.npmjs.com/package/showoffer)                                                      | Published                    |
 | Claude Code plugin    | [`showoffer@showoffer`](https://github.com/4thwithme/showoffer-mcp/tree/main/plugin)                                        | Published                    |
 | Awesome MCP Servers   | [punkpeye/awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers#version-control)                             | In review                    |
-| TensorBlock MCP Index | [TensorBlock/awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/version-control.md)     | In review                    |
+| TensorBlock MCP Index | [TensorBlock/awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/version-control.md)     | Listed                       |
 | Awesome MCP List      | [MobinX/awesome-mcp-list](https://github.com/MobinX/awesome-mcp-list#-developer-tools)                                      | In review                    |
 | ToolSDK MCP Registry  | [toolsdk-ai/toolsdk-mcp-registry](https://github.com/toolsdk-ai/toolsdk-mcp-registry)                                       | In review                    |
 | MCP.so                | [mcp.so](https://mcp.so)                                                                                                    | In review                    |
