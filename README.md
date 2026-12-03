@@ -16,7 +16,7 @@ Drawn as the same report as [showoffer.tech](https://showoffer.tech/?utm_source=
 [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.4thwithme%2Fshowoffer-6a73fb)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.4thwithme/showoffer)
 [![ShowOffer MCP server on Glama](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp/badges/score.svg)](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp)
 
-[Install](#install) · [Token](#github-token) · [Directories](#mcp-directories) · [Examples](#examples) · [Prompts](#prompts) · [Tools](#tools) · [Security](#security) · [FAQ](#faq)
+[Install](#install) · [Plugin](#claude-code-plugin) · [Token](#github-token) · [Directories](#mcp-directories) · [Examples](#examples) · [Prompts](#prompts) · [Tools](#tools) · [Security](#security) · [FAQ](#faq)
 
 <img src="docs/report-social-year.png" width="860" alt="A ShowOffer social post report made by the MCP server: profile, contribution calendar, radar and PRs merged">
 
@@ -57,6 +57,10 @@ You need [Node.js 22+](https://nodejs.org). Chrome, Edge, Brave or Chromium draw
 3. Start `claude` and ask: _"Make my GitHub report for the last 12 months as a social post, year preset."_
 
 ### Claude Code plugin
+
+<img src="docs/install-claude-code-plugin.gif" width="860" alt="Install the Claude Code plugin: npx showoffer login, claude plugin marketplace add 4thwithme/showoffer-mcp, claude plugin install showoffer@showoffer, then ask for a self-review report">
+
+<sub>[Watch as MP4](docs/install-claude-code-plugin.mp4)</sub>
 
 The plugin adds the server and a skill, `github-review-stats`, that picks the period, format and preset for a self-review, promotion case, CV or post.
 
