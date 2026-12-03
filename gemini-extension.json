@@ -1,6 +1,6 @@
 {
   "name": "showoffer",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Your GitHub PRs, reviews and time to merge as a report you can share. Local; token only to GitHub.",
   "mcpServers": {
     "showoffer": {

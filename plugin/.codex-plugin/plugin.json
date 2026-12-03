@@ -1,6 +1,6 @@
 {
   "name": "showoffer",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Your GitHub PRs, reviews and time to merge as a report for a self-review, promotion case, CV or post. Runs locally; your token goes only to GitHub.",
   "author": {
     "name": "ShowOffer",
