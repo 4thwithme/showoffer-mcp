@@ -16,7 +16,7 @@ Drawn as the same report as [showoffer.tech](https://showoffer.tech/?utm_source=
 [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.4thwithme%2Fshowoffer-6a73fb)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.4thwithme/showoffer)
 [![ShowOffer MCP server on Glama](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp/badges/score.svg)](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp)
 
-[Install](#install) · [Plugin](#claude-code-plugin) · [Desktop extension](#claude-desktop-extension) · [Token](#github-token) · [Directories](#mcp-directories) · [Examples](#examples) · [Prompts](#prompts) · [Tools](#tools) · [Privacy](#privacy) · [Security](#security) · [FAQ](#faq)
+[Install](#install) · [Plugin](#claude-code-plugin) · [ChatGPT](#chatgpt-desktop-app-and-codex) · [Desktop extension](#claude-desktop-extension) · [Token](#github-token) · [Directories](#mcp-directories) · [Examples](#examples) · [Prompts](#prompts) · [Tools](#tools) · [Privacy](#privacy) · [Security](#security) · [FAQ](#faq)
 
 <img src="docs/report-social-year.png" width="860" alt="A ShowOffer social post report made by the MCP server: profile, contribution calendar, radar and PRs merged">
 
@@ -73,6 +73,20 @@ claude plugin install showoffer@showoffer
 ```
 
 In a session, `/plugin install showoffer --marketplace 4thwithme/showoffer-mcp` does both in one step. Save a token with `npx showoffer login` first, as in step 1 above.
+
+### ChatGPT desktop app and Codex
+
+The same plugin (server and skill) installs in the ChatGPT desktop app, which includes Codex. Local plugins run in the desktop app only, not on chatgpt.com.
+
+```bash
+codex plugin marketplace add 4thwithme/showoffer-mcp
+```
+
+```bash
+codex plugin add showoffer@showoffer
+```
+
+Without the Codex CLI, use the copy inside the app: `/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex` on macOS. Save a token with `npx showoffer login` first, then restart the app and ask: _"Make a card of my last 3 months on GitHub."_
 
 ### Claude Desktop extension
 

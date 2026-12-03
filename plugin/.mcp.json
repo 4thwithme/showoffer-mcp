@@ -5,7 +5,8 @@
       "args": ["-y", "showoffer@0.1.4"],
       "env": {
         "GITHUB_TOKEN": "${user_config.github_token}"
-      }
+      },
+      "tool_timeout_sec": 900
     }
   }
 }

@@ -129,6 +129,18 @@ describe('version', () => {
       plugins: { name: string; source: string; version: string }[];
     };
     expect(plugin.version).toBe(VERSION);
+    const codex = read('plugin/.codex-plugin/plugin.json') as {
+      name: string;
+      version: string;
+      description: string;
+    };
+    expect(codex).toEqual(
+      expect.objectContaining({
+        name: plugin.name,
+        version: VERSION,
+        description: plugin.description,
+      }),
+    );
     const pluginMcp = read('plugin/.mcp.json') as {
       mcpServers: { showoffer: { args: string[] } };
     };

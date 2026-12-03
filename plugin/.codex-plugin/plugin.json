@@ -1,0 +1,42 @@
+{
+  "name": "showoffer",
+  "version": "0.1.4",
+  "description": "Your GitHub PRs, reviews and time to merge as a report for a self-review, promotion case, CV or post. Runs locally; your token goes only to GitHub.",
+  "author": {
+    "name": "ShowOffer",
+    "email": "feedback@showoffer.tech",
+    "url": "https://showoffer.tech"
+  },
+  "homepage": "https://showoffer.tech?utm_source=mcp&utm_medium=plugin&utm_campaign=codex",
+  "repository": "https://github.com/4thwithme/showoffer-mcp",
+  "license": "MIT",
+  "keywords": [
+    "github",
+    "github-stats",
+    "pull-requests",
+    "code-review",
+    "performance-review",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "ShowOffer",
+    "shortDescription": "GitHub stats as a shareable report",
+    "longDescription": "What it does\nTurn your own GitHub activity into numbers and a report you can share. ShowOffer reads your pull requests, reviews, commits and contribution calendar, read-only, and compares them with the period before: PRs merged, reviews given, time to merge, time to first review, review response, PR size and merge rate.\n\nReports\nAsk for the report you need: a card for a quick look, a social post image for LinkedIn or X, a one page report for a self-review or 1:1, or the full report and dossier (PNG pages and a PDF) for a promotion case. Presets: Standard, 2026 in numbers, Shipper, Collaborator. The skill picks the period, format and preset for your goal and explains any metric.\n\nPrivacy\nEverything runs on your computer. Your token goes only to api.github.com; no GitHub data, report or usage data reaches ShowOffer. Sign in once with npx showoffer login (OS keychain), or use the GitHub CLI.\n\nLinks\nOpen source (MIT): https://github.com/4thwithme/showoffer-mcp. More widgets and posts on https://showoffer.tech/report-generator.",
+    "developerName": "ShowOffer",
+    "category": "Productivity",
+    "capabilities": ["Interactive", "Read"],
+    "websiteURL": "https://showoffer.tech?utm_source=mcp&utm_medium=plugin&utm_campaign=codex",
+    "supportURL": "https://github.com/4thwithme/showoffer-mcp/issues",
+    "privacyPolicyURL": "https://showoffer.tech/privacy",
+    "composerIcon": "./assets/icon-small.svg",
+    "logo": "./assets/icon.png",
+    "brandColor": "#6A73FB",
+    "defaultPrompt": [
+      "Get my GitHub numbers for my self-review, last 12 months",
+      "Make a card of my last 3 months on GitHub",
+      "Make a LinkedIn post of my 2026 in numbers"
+    ]
+  }
+}
