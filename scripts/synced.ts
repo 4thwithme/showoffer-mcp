@@ -10,6 +10,7 @@ export const SYNCED_FILES: readonly string[] = [
   'extended.ts',
   'period.ts',
   'queries.ts',
+  'redact.ts',
   'retry.ts',
   'types.ts',
 ];

@@ -40,6 +40,15 @@ describe('MCP server', () => {
     ]);
   });
 
+  it('offers redaction on both report tools', async () => {
+    const client = await connect({ tokenDeps: noToken });
+    const { tools } = await client.listTools();
+    for (const name of ['scan_github', 'render_report']) {
+      const props = tools.find((t) => t.name === name)?.inputSchema.properties ?? {};
+      expect(Object.keys(props)).toContain('redact');
+    }
+  });
+
   it('asks for a scan before redrawing', async () => {
     const client = await connect({ tokenDeps: noToken });
     const res = await client.callTool({ name: 'render_report', arguments: { format: 'card' } });

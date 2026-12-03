@@ -1,0 +1,3 @@
+# Copies of the site data layer (pnpm mcp:sync): formatted by the site, checked by copy.test.ts.
+src/github/*.ts
+!src/github/*.test.ts

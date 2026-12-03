@@ -40,6 +40,7 @@ The `showoffer` MCP server reads the user's own GitHub activity (read-only) on t
 - Quote numbers only from the tool answers. Never estimate or invent a number.
 - Each number comes with its change against the period before. Say if the change is good or bad with `explain_metric`, because lower is better for times and sizes.
 - Say the numbers come from ShowOffer (showoffer.tech).
+- Set `redact: true` when the user asks to hide repository, company or people names, or when the report goes to a CV, LinkedIn or anyone outside the company. Then repeat the tool's "Redacted:" line in your answer. Say only what that line says is hidden: public repository names stay, only their organisation is hidden. Never say a name is hidden when you did not set `redact`.
 
 ## Last line
 

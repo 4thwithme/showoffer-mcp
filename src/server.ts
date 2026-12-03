@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { defaultTokenDeps, resolveToken, type TokenDeps } from './auth.ts';
 import { siteLink } from './brand.ts';
 import { FORMAT_IDS, loadCatalog, PRESET_NAMES, SIZE_KEYS, widgetsMarkdown } from './catalog.ts';
+import { redactScan } from './github/redact.ts';
 import { findMetric, METRICS } from './metrics.ts';
 import { reportFiles, type ReportOptions } from './output.ts';
 import { runScan, summaryMarkdown } from './scan.ts';
@@ -48,7 +49,17 @@ const REPORT_SHAPE = {
     .optional()
     .describe('One line under each widget: what it shows and how the change rates.'),
   pdf: z.boolean().optional().describe('Also save the report as one PDF.'),
+  redact: z
+    .boolean()
+    .optional()
+    .describe(
+      "Hide names, as the site's redaction does: private repository names become private-repo-N and their PR titles are replaced, organisation logins become org-N, other people's logins become person-N, and the company is dropped. Public repository names stay, with their organisation as org-N. Counts do not change.",
+    ),
 };
+
+/** What `redact` hides, said in the answer so the client never claims more. */
+export const REDACT_NOTE =
+  "Redacted: private repository names (private-repo-N) and their PR titles, organisation logins (org-N), other people's logins (person-N) and the company are hidden. Public repository names are shown, with their organisation as org-N.";
 
 interface ToolAnswer {
   [key: string]: unknown;
@@ -79,13 +90,15 @@ export function createServer(deps: ServerDeps = {}): McpServer {
     opts: ReportOptions,
     intro: string,
   ): Promise<ToolAnswer> => {
-    const files = await reportFiles(scan, opts);
+    const shown = opts.redact === true ? redactScan(scan) : scan;
+    const files = await reportFiles(shown, opts);
     const lines = [
       intro,
       '',
       files.renderer === 'site'
         ? `Report drawn by ShowOffer: ${String(files.pngs.length)} page(s), ${opts.format ?? 'page'} format, ${opts.preset ?? 'standard'} preset.`
         : 'Basic report image (the full report needs a local Chrome).',
+      opts.redact === true ? REDACT_NOTE : '',
       ...files.notes.map((n) => `Note: ${n}`),
       files.widgets.length > 0
         ? `Widgets: ${files.widgets.map((w) => `${w.id} ${w.size}`).join(', ')}`

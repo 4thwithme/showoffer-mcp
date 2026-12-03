@@ -17,6 +17,8 @@ export interface ReportOptions {
     readonly { readonly id: string; readonly size?: string | undefined }[] | undefined;
   readonly legends?: boolean | undefined;
   readonly pdf?: boolean | undefined;
+  /** Draw a redacted copy of the scan (the caller redacts; this only marks the file names). */
+  readonly redact?: boolean | undefined;
 }
 
 export interface ReportFiles {
@@ -63,7 +65,7 @@ export async function reportFiles(scan: ScanResult, opts: ReportOptions): Promis
   await ownDir(dir);
   const format = opts.format ?? 'page';
   const preset = opts.preset ?? 'standard';
-  const base = `showoffer-${scan.viewer.login}-${scan.current.period.to}-${format}-${preset}`;
+  const base = `showoffer-${scan.viewer.login}-${scan.current.period.to}-${format}-${preset}${opts.redact === true ? '-redacted' : ''}`;
   const catalog = loadCatalog();
   try {
     if (catalog === null) {

@@ -29,6 +29,14 @@ describe.skipIf(process.platform === 'win32')('report files', () => {
     expect((await stat(r.paths[0] ?? '')).mode & 0o777).toBe(0o600);
   }, 60_000);
 
+  it('marks redacted files in their names', async () => {
+    const base = await mkdtemp(join(tmpdir(), 'so-out-'));
+    made.push(base);
+    process.env['SHOWOFFER_OUT'] = join(base, 'out');
+    const r = await reportFiles(FIXTURE_SCAN, { format: 'card', redact: true });
+    expect(r.paths[0]).toMatch(/-redacted\.png$/);
+  }, 60_000);
+
   it('refuses a folder that is a link', async () => {
     const base = await mkdtemp(join(tmpdir(), 'so-out-'));
     made.push(base);
