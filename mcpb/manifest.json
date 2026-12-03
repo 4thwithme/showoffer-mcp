@@ -62,7 +62,7 @@
     "self-review"
   ],
   "license": "MIT",
-  "privacy_policies": ["https://showoffer.tech/about"],
+  "privacy_policies": ["https://showoffer.tech/privacy"],
   "compatibility": {
     "claude_desktop": ">=0.10.0",
     "platforms": ["darwin", "win32"],

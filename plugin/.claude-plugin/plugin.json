@@ -19,6 +19,15 @@
     "mcp"
   ],
   "network": {
-    "hosts": ["api.github.com", "registry.npmjs.org"]
+    "hosts": ["api.github.com", "avatars.githubusercontent.com", "registry.npmjs.org"]
+  },
+  "userConfig": {
+    "github_token": {
+      "type": "string",
+      "title": "GitHub token",
+      "description": "Optional. A classic personal access token with the scopes repo, read:org and read:user. Leave empty to use a token saved with npx showoffer login (OS keychain) or the gh CLI.",
+      "sensitive": true,
+      "required": false
+    }
   }
 }

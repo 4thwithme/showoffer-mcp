@@ -16,7 +16,7 @@ Drawn as the same report as [showoffer.tech](https://showoffer.tech/?utm_source=
 [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.4thwithme%2Fshowoffer-6a73fb)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.4thwithme/showoffer)
 [![ShowOffer MCP server on Glama](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp/badges/score.svg)](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp)
 
-[Install](#install) · [Plugin](#claude-code-plugin) · [Desktop extension](#claude-desktop-extension) · [Token](#github-token) · [Directories](#mcp-directories) · [Examples](#examples) · [Prompts](#prompts) · [Tools](#tools) · [Security](#security) · [FAQ](#faq)
+[Install](#install) · [Plugin](#claude-code-plugin) · [Desktop extension](#claude-desktop-extension) · [Token](#github-token) · [Directories](#mcp-directories) · [Examples](#examples) · [Prompts](#prompts) · [Tools](#tools) · [Privacy](#privacy) · [Security](#security) · [FAQ](#faq)
 
 <img src="docs/report-social-year.png" width="860" alt="A ShowOffer social post report made by the MCP server: profile, contribution calendar, radar and PRs merged">
 
@@ -260,6 +260,10 @@ After the first scan, the assistant can redraw the report in about a second, wit
 | `pdf`     | `true` also saves a PDF                                                                                                                  |
 
 If a widget id is unknown or a widget does not fit, the server leaves it out and names it in the answer. The first three pages come back as images. All PNG pages and the PDF go to a `showoffer` folder in your temp folder. Set `SHOWOFFER_OUT` to save them in a different folder.
+
+## Privacy
+
+Nothing reaches ShowOffer: no token, no GitHub data, no reports and no usage data. The server sends read-only requests to api.github.com only, Chrome loads your avatar from avatars.githubusercontent.com, and report files stay on your computer. Full policy: [showoffer.tech/privacy](https://showoffer.tech/privacy).
 
 ## Security
 

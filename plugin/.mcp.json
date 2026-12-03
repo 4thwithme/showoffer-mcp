@@ -2,7 +2,10 @@
   "mcpServers": {
     "showoffer": {
       "command": "npx",
-      "args": ["-y", "showoffer"]
+      "args": ["-y", "showoffer@0.1.4"],
+      "env": {
+        "GITHUB_TOKEN": "${user_config.github_token}"
+      }
     }
   }
 }

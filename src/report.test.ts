@@ -129,6 +129,10 @@ describe('version', () => {
       plugins: { name: string; source: string; version: string }[];
     };
     expect(plugin.version).toBe(VERSION);
+    const pluginMcp = read('plugin/.mcp.json') as {
+      mcpServers: { showoffer: { args: string[] } };
+    };
+    expect(pluginMcp.mcpServers.showoffer.args).toEqual(['-y', `showoffer@${VERSION}`]);
     const mcpb = read('mcpb/manifest.json') as {
       name: string;
       version: string;
