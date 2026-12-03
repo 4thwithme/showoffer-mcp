@@ -13,9 +13,10 @@ Drawn as the same report as [showoffer.tech](https://showoffer.tech/?utm_source=
 [![MCP](https://img.shields.io/badge/MCP-stdio-6a73fb)](https://modelcontextprotocol.io)
 [![license](https://img.shields.io/badge/license-MIT-111111)](LICENSE)
 [![runs locally](https://img.shields.io/badge/runs-on%20your%20machine-111111)](#security)
+[![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.4thwithme%2Fshowoffer-6a73fb)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.4thwithme/showoffer)
 [![ShowOffer MCP server on Glama](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp/badges/score.svg)](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp)
 
-[Install](#install) · [Token](#github-token) · [Examples](#examples) · [Prompts](#prompts) · [Tools](#tools) · [Security](#security) · [FAQ](#faq)
+[Install](#install) · [Token](#github-token) · [Directories](#mcp-directories) · [Examples](#examples) · [Prompts](#prompts) · [Tools](#tools) · [Security](#security) · [FAQ](#faq)
 
 <img src="docs/report-social-year.png" width="860" alt="A ShowOffer social post report made by the MCP server: profile, contribution calendar, radar and PRs merged">
 
@@ -146,9 +147,22 @@ The server takes the first token it finds, in this order:
 - **GitHub App (`--app`).** Open the link, type the code and approve on GitHub. No token to copy, but the scan sees only the accounts where you install the ShowOffer Tech GitHub App.
 - Use `GITHUB_TOKEN` only in CI. `npx showoffer status` shows the source and the kind of token. `npx showoffer logout` removes the stored token.
 
-### Try it on Glama
+### MCP directories
 
-The server is listed on [Glama](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp). There you can:
+| Directory             | Listing                                                                                                                     | State                        |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| Official MCP Registry | [`io.github.4thwithme/showoffer`](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.4thwithme/showoffer) | Listed                       |
+| Glama                 | [glama.ai/mcp/servers/4thwithme/showoffer-mcp](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp)                        | Listed                       |
+| npm                   | [npmjs.com/package/showoffer](https://www.npmjs.com/package/showoffer)                                                      | Published                    |
+| Awesome MCP Servers   | [punkpeye/awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers#version-control)                             | In review                    |
+| TensorBlock MCP Index | [TensorBlock/awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/version-control.md)     | In review                    |
+| Awesome MCP List      | [MobinX/awesome-mcp-list](https://github.com/MobinX/awesome-mcp-list#-developer-tools)                                      | In review                    |
+| ToolSDK MCP Registry  | [toolsdk-ai/toolsdk-mcp-registry](https://github.com/toolsdk-ai/toolsdk-mcp-registry)                                       | In review                    |
+| MCP.so                | [mcp.so](https://mcp.so)                                                                                                    | In review                    |
+| MCP Servers           | [mcpservers.org](https://mcpservers.org)                                                                                    | In review                    |
+| Gemini CLI extensions | [geminicli.com/extensions](https://geminicli.com/extensions)                                                                | Added by the gallery's crawl |
+
+On [Glama](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp) you can also:
 
 - browse the server's tools and check its quality score
 - test the server online with the [MCP Inspector](https://glama.ai/mcp/inspector)
