@@ -13,6 +13,7 @@ Drawn as the same report as [showoffer.tech](https://showoffer.tech/?utm_source=
 [![MCP](https://img.shields.io/badge/MCP-stdio-6a73fb)](https://modelcontextprotocol.io)
 [![license](https://img.shields.io/badge/license-MIT-111111)](LICENSE)
 [![runs locally](https://img.shields.io/badge/runs-on%20your%20machine-111111)](#security)
+[![ShowOffer MCP server on Glama](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp/badges/score.svg)](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp)
 
 [Install](#install) · [Token](#github-token) · [Examples](#examples) · [Prompts](#prompts) · [Tools](#tools) · [Security](#security) · [FAQ](#faq)
 
@@ -144,6 +145,13 @@ The server takes the first token it finds, in this order:
 - **Personal access token (default).** Make a [classic token](https://github.com/settings/tokens/new?scopes=repo,read:org,read:user&description=ShowOffer%20MCP) with `repo`, `read:org` and `read:user`. Without `repo` the scan does not see private repositories; without `read:org`, organisation repositories. The server never writes to GitHub. For a read-only token, make a fine-grained token with read-only Contents, Pull requests, Issues and Metadata on the repositories you choose. You can also pipe the token: `gh auth token | npx showoffer login`.
 - **GitHub App (`--app`).** Open the link, type the code and approve on GitHub. No token to copy, but the scan sees only the accounts where you install the ShowOffer Tech GitHub App.
 - Use `GITHUB_TOKEN` only in CI. `npx showoffer status` shows the source and the kind of token. `npx showoffer logout` removes the stored token.
+
+### Try it on Glama
+
+The server is listed on [Glama](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp). There you can:
+
+- browse the server's tools and check its quality score
+- test the server online with the [MCP Inspector](https://glama.ai/mcp/inspector)
 
 ## Examples
 
