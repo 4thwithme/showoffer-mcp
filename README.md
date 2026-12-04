@@ -205,7 +205,7 @@ The server takes the first token it finds, in this order:
 | Awesome MCP List      | [MobinX/awesome-mcp-list](https://github.com/MobinX/awesome-mcp-list#-developer-tools)                                      | In review                    |
 | ToolSDK MCP Registry  | [toolsdk-ai/toolsdk-mcp-registry](https://github.com/toolsdk-ai/toolsdk-mcp-registry)                                       | In review                    |
 | MCP.so                | [mcp.so](https://mcp.so)                                                                                                    | In review                    |
-| MCP Servers           | [mcpservers.org](https://mcpservers.org)                                                                                    | In review                    |
+| MCP Servers           | [mcpservers.org/servers/4thwithme/showoffer-mcp](https://mcpservers.org/servers/4thwithme/showoffer-mcp)                    | Listed                       |
 | Gemini CLI extensions | [geminicli.com/extensions](https://geminicli.com/extensions)                                                                | Added by the gallery's crawl |
 
 On [Glama](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp) you can also:
