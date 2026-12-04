@@ -16,6 +16,8 @@ Drawn as the same report as [showoffer.tech](https://showoffer.tech/?utm_source=
 [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.4thwithme%2Fshowoffer-6a73fb)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.4thwithme/showoffer)
 [![ShowOffer MCP server on Glama](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp/badges/score.svg)](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp)
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/4thwithme/showoffer-mcp)
+[![Claude plugin](https://img.shields.io/badge/Claude-plugin%20showoffer%40showoffer-d97757)](#claude-code-plugin)
+[![ChatGPT and Codex plugin](https://img.shields.io/badge/ChatGPT%20%2B%20Codex-plugin%20showoffer%40showoffer-10a37f)](#chatgpt-desktop-app-and-codex)
 
 [Install](#install) · [Plugin](#claude-code-plugin) · [ChatGPT](#chatgpt-desktop-app-and-codex) · [Desktop extension](#claude-desktop-extension) · [Token](#github-token) · [Directories](#mcp-directories) · [Examples](#examples) · [Prompts](#prompts) · [Tools](#tools) · [Privacy](#privacy) · [Security](#security) · [FAQ](#faq)
 
@@ -194,19 +196,20 @@ The server takes the first token it finds, in this order:
 
 ### MCP directories
 
-| Directory             | Listing                                                                                                                     | State                        |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| Official MCP Registry | [`io.github.4thwithme/showoffer`](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.4thwithme/showoffer) | Listed                       |
-| Glama                 | [glama.ai/mcp/servers/4thwithme/showoffer-mcp](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp)                        | Listed                       |
-| npm                   | [npmjs.com/package/showoffer](https://www.npmjs.com/package/showoffer)                                                      | Published                    |
-| Claude Code plugin    | [`showoffer@showoffer`](https://github.com/4thwithme/showoffer-mcp/tree/main/plugin)                                        | Published                    |
-| Awesome MCP Servers   | [punkpeye/awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers#version-control)                             | In review                    |
-| TensorBlock MCP Index | [TensorBlock/awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/version-control.md)     | Listed                       |
-| Awesome MCP List      | [MobinX/awesome-mcp-list](https://github.com/MobinX/awesome-mcp-list#-developer-tools)                                      | In review                    |
-| ToolSDK MCP Registry  | [toolsdk-ai/toolsdk-mcp-registry](https://github.com/toolsdk-ai/toolsdk-mcp-registry)                                       | In review                    |
-| MCP.so                | [mcp.so](https://mcp.so)                                                                                                    | In review                    |
-| MCP Servers           | [mcpservers.org/servers/4thwithme/showoffer-mcp](https://mcpservers.org/servers/4thwithme/showoffer-mcp)                    | Listed                       |
-| Gemini CLI extensions | [geminicli.com/extensions](https://geminicli.com/extensions)                                                                | Added by the gallery's crawl |
+| Directory                | Listing                                                                                                                     | State                        |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| Official MCP Registry    | [`io.github.4thwithme/showoffer`](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.4thwithme/showoffer) | Listed                       |
+| Glama                    | [glama.ai/mcp/servers/4thwithme/showoffer-mcp](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp)                        | Listed                       |
+| npm                      | [npmjs.com/package/showoffer](https://www.npmjs.com/package/showoffer)                                                      | Published                    |
+| Claude Code plugin       | [`showoffer@showoffer`](https://github.com/4thwithme/showoffer-mcp/tree/main/plugin)                                        | Published                    |
+| ChatGPT and Codex plugin | [`showoffer@showoffer`](https://github.com/4thwithme/showoffer-mcp/tree/main/plugin/.codex-plugin)                          | Published                    |
+| Awesome MCP Servers      | [punkpeye/awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers#version-control)                             | In review                    |
+| TensorBlock MCP Index    | [TensorBlock/awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/version-control.md)     | Listed                       |
+| Awesome MCP List         | [MobinX/awesome-mcp-list](https://github.com/MobinX/awesome-mcp-list#-developer-tools)                                      | In review                    |
+| ToolSDK MCP Registry     | [toolsdk-ai/toolsdk-mcp-registry](https://github.com/toolsdk-ai/toolsdk-mcp-registry)                                       | In review                    |
+| MCP.so                   | [mcp.so](https://mcp.so)                                                                                                    | In review                    |
+| MCP Servers              | [mcpservers.org/servers/4thwithme/showoffer-mcp](https://mcpservers.org/servers/4thwithme/showoffer-mcp)                    | Listed                       |
+| Gemini CLI extensions    | [geminicli.com/extensions](https://geminicli.com/extensions)                                                                | Added by the gallery's crawl |
 
 On [Glama](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp) you can also:
 
