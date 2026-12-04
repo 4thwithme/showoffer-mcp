@@ -15,6 +15,7 @@ Drawn as the same report as [showoffer.tech](https://showoffer.tech/?utm_source=
 [![runs locally](https://img.shields.io/badge/runs-on%20your%20machine-111111)](#security)
 [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.4thwithme%2Fshowoffer-6a73fb)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.4thwithme/showoffer)
 [![ShowOffer MCP server on Glama](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp/badges/score.svg)](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp)
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/4thwithme/showoffer-mcp)
 
 [Install](#install) · [Plugin](#claude-code-plugin) · [ChatGPT](#chatgpt-desktop-app-and-codex) · [Desktop extension](#claude-desktop-extension) · [Token](#github-token) · [Directories](#mcp-directories) · [Examples](#examples) · [Prompts](#prompts) · [Tools](#tools) · [Privacy](#privacy) · [Security](#security) · [FAQ](#faq)
 
