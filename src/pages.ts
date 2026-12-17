@@ -54,7 +54,10 @@ export async function renderPages(
   }
   const scale = opts.scale ?? 2;
   const server = await serveFolder(RENDERER_DIR);
-  const chrome = await launchChrome(binary);
+  const chrome = await launchChrome(binary).catch(async (err: unknown) => {
+    await server.close();
+    throw err;
+  });
   try {
     await chrome.send('Page.enable');
     await chrome.send('Runtime.enable');

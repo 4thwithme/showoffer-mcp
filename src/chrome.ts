@@ -105,6 +105,12 @@ export async function launchChrome(binary: string): Promise<Cdp> {
     }
     pending.clear();
   };
+  /** Why Chrome is gone, once it is: a command sent after that fails at once, not never. */
+  let gone: Error | null = null;
+  const lost = (e: Error): void => {
+    gone ??= e;
+    failAll(gone);
+  };
   let buffer = '';
   output.setEncoding('utf8');
   output.on('data', (chunk: string) => {
@@ -127,12 +133,19 @@ export async function launchChrome(binary: string): Promise<Cdp> {
       }
     }
   });
+  child.on('error', (e) => {
+    lost(new Error(`Chrome could not be started (${e.message}).`));
+  });
   child.on('exit', () => {
-    failAll(new Error('Chrome closed while drawing the report.'));
+    lost(new Error('Chrome closed while drawing the report.'));
   });
   input.on('error', () => undefined);
   const raw = async (method: string, params: Json, sessionId?: string): Promise<Json> =>
     new Promise((ok, fail) => {
+      if (gone !== null) {
+        fail(gone);
+        return;
+      }
       id += 1;
       pending.set(id, { ok, fail });
       input.write(

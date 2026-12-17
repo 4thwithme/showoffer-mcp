@@ -1,8 +1,13 @@
-import { describe, expect, it, vi } from 'vitest';
+import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   checkPat,
   deviceLogin,
+  ghToken,
   NO_TOKEN,
   resolveToken,
   type StoredToken,
@@ -77,6 +82,56 @@ describe('resolveToken', () => {
       ok: false,
       message: expect.stringContaining('expired') as unknown,
     });
+  });
+
+  it.each<[string, Parameters<typeof deps>[0], string]>([
+    ['GITHUB_TOKEN', { env: { GITHUB_TOKEN: 'ghp_a\nghp_b' } }, 'GITHUB_TOKEN'],
+    ['the keychain', { stored: { token: 'ghp_a\u0000', expiresAt: null } }, 'keychain'],
+    ['gh', { gh: async () => Promise.resolve('warning: old\nghp_a') }, 'gh auth token'],
+    [
+      'GITHUB_TOKEN in curly quotes',
+      { env: { GITHUB_TOKEN: '\u201cghp_a\u201d' } },
+      'GITHUB_TOKEN',
+    ],
+  ])(
+    'refuses a broken token from %s, naming the place and not the token',
+    async (_, over, place) => {
+      const r = await resolveToken(deps(over));
+      expect(r).toMatchObject({ ok: false, message: expect.stringContaining(place) as unknown });
+      expect(JSON.stringify(r)).not.toContain('ghp_');
+    },
+  );
+});
+
+describe.skipIf(process.platform === 'win32')('ghToken', () => {
+  let bin = '';
+
+  beforeEach(async () => {
+    bin = await mkdtemp(join(tmpdir(), 'so-gh-test-'));
+    vi.stubEnv('PATH', bin);
+  });
+
+  afterEach(async () => {
+    vi.unstubAllEnvs();
+    await rm(bin, { recursive: true, force: true });
+  });
+
+  async function gh(script: string): Promise<void> {
+    await writeFile(join(bin, 'gh'), `#!/bin/sh\n${script}\n`);
+    await chmod(join(bin, 'gh'), 0o755);
+  }
+
+  it('asks the GitHub CLI for its token', async () => {
+    await gh('[ "$1 $2" = "auth token" ] && echo gho_abc');
+    expect(await ghToken()).toBe('gho_abc');
+  });
+
+  it('is null when gh is missing, signed out or prints nothing', async () => {
+    expect(await ghToken()).toBeNull();
+    await gh('echo "no oauth token found"; exit 1');
+    expect(await ghToken()).toBeNull();
+    await gh('exit 0');
+    expect(await ghToken()).toBeNull();
   });
 });
 
@@ -153,6 +208,62 @@ describe('deviceLogin', () => {
       }),
     ).rejects.toThrow('personal access token');
   });
+
+  const CODE = {
+    device_code: 'dc',
+    user_code: 'X',
+    verification_uri: 'u',
+    expires_in: 60,
+    interval: 1,
+  };
+
+  /** Runs the flow on a clock that only `sleep` moves; keeps how long each wait was. */
+  async function login(...answers: Response[]): Promise<{ token: StoredToken; waits: number[] }> {
+    let t = NOW;
+    const waits: number[] = [];
+    const token = await deviceLogin({
+      fetch: async () =>
+        Promise.resolve(answers.shift() ?? reply({ error: 'authorization_pending' })),
+      sleep: async (ms) => {
+        waits.push(ms);
+        t += ms;
+        return Promise.resolve();
+      },
+      now: () => t,
+      show: vi.fn(),
+    });
+    return { token, waits };
+  }
+
+  it('waits longer when GitHub says slow down, and takes a token without an expiry', async () => {
+    const r = await login(
+      reply(CODE),
+      reply({ error: 'slow_down' }),
+      reply({ error: 'slow_down', interval: 20 }),
+      reply({ access_token: 'ghu_x' }),
+    );
+    expect(r.waits).toEqual([5000, 10_000, 20_000]);
+    expect(r.token).toEqual({ token: 'ghu_x', expiresAt: null });
+  });
+
+  it.each<[string, Response[], string]>([
+    ['GitHub says the code expired', [reply({ error: 'expired_token' })], 'The code expired'],
+    ['nobody enters the code in time', [], 'The code expired'],
+    [
+      'GitHub gives another reason',
+      [reply({ error: 'incorrect_client_credentials', error_description: 'Wrong client.' })],
+      'Wrong client.',
+    ],
+    ['GitHub gives only a code', [reply({ error: 'unsupported' })], 'unsupported'],
+    ['the answer holds neither a token nor an error', [reply({})], 'GitHub sign-in failed.'],
+    [
+      'GitHub is down',
+      [new Response('<html>Unicorn!</html>', { status: 502 })],
+      'GitHub answered 502 to the sign-in request.',
+    ],
+  ])('stops with a clear message when %s', async (_, answers, message) => {
+    await expect(login(reply(CODE), ...answers)).rejects.toThrow(message);
+  });
 });
 
 describe('tokenKind', () => {
@@ -160,6 +271,7 @@ describe('tokenKind', () => {
     expect(tokenKind('ghp_x')).toBe('personal access token');
     expect(tokenKind('github_pat_x')).toBe('personal access token');
     expect(tokenKind('ghu_x')).toBe('ShowOffer Tech GitHub App');
+    expect(tokenKind('gho_x')).toBe('OAuth token');
     expect(tokenKind('x')).toBe('token');
   });
 });
@@ -200,6 +312,28 @@ describe('checkPat', () => {
     expect(String(err)).toContain('does not accept');
     expect(String(err)).not.toContain('ghp_secret');
   });
+
+  it('never sends a paste that is not one token', async () => {
+    const f = reply(200, null);
+    for (const paste of ['ghp_a ghp_b', 'ghp_a\nghp_b', 'ghp_a\u0000', 'ghp_a\u2026']) {
+      const err: unknown = await checkPat(f, paste).catch((e: unknown) => e);
+      expect(String(err)).toContain('paste one token');
+      expect(String(err)).not.toContain('ghp_a');
+    }
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it('says to try again when GitHub is down, without the token', async () => {
+    const err: unknown = await checkPat(reply(503, null), 'ghp_secret').catch((e: unknown) => e);
+    expect(String(err)).toContain('GitHub answered 503');
+    expect(String(err)).not.toContain('ghp_secret');
+  });
+
+  it('takes admin:org for read:org, and an answer without a login', async () => {
+    expect((await checkPat(reply(200, 'repo, admin:org'), 'ghp_abc')).warnings).toEqual([]);
+    const f = vi.fn(async () => Promise.resolve(new Response('not json')));
+    expect((await checkPat(f, 'ghp_abc')).login).toBe('unknown');
+  });
 });
 
 describe('keychainStore', () => {
@@ -237,5 +371,31 @@ describe('keychainStore', () => {
     store.set({ token: 'ghp_x', expiresAt: null });
     expect(store.get()).toEqual({ token: 'ghp_x', expiresAt: null });
     expect(store.clear()).toBe(true);
+  });
+
+  it.each<[string, string | null]>([
+    ['nothing', null],
+    ['text that is not JSON', 'ghp_x'],
+    ['JSON without a token', '{"expiresAt":null}'],
+  ])('has no token when the keychain holds %s', (_, saved) => {
+    const store = keychainStore(() => ({
+      getPassword: () => saved,
+      setPassword: vi.fn(),
+      deleteCredential: () => false,
+    }));
+    expect(store.get()).toBeNull();
+  });
+
+  it('keeps the expiry, and reads a broken one as none', () => {
+    const store = (saved: string): StoredToken | null =>
+      keychainStore(() => ({
+        getPassword: () => saved,
+        setPassword: vi.fn(),
+        deleteCredential: () => false,
+      })).get();
+    expect(store('{"token":"t","expiresAt":"2026-12-03T00:00:00Z"}')?.expiresAt).toBe(
+      '2026-12-03T00:00:00Z',
+    );
+    expect(store('{"token":"t","expiresAt":5}')).toEqual({ token: 't', expiresAt: null });
   });
 });

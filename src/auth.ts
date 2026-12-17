@@ -104,6 +104,29 @@ export type TokenResult =
 export const NO_TOKEN =
   'No GitHub token. Run `npx showoffer login` in a terminal and paste a personal access token (stored in your OS keychain), or sign in with the GitHub CLI (`gh auth login`).';
 
+const SOURCE_LABEL: Readonly<Record<TokenSource, string>> = {
+  keychain: 'in the OS keychain',
+  env: 'in GITHUB_TOKEN',
+  gh: 'from `gh auth token`',
+};
+
+/**
+ * One run of visible ASCII. Anything else (a line break, a curly quote) cannot be sent in a
+ * header, and the error Node makes of it quotes the header, token included.
+ */
+function isOneToken(token: string): boolean {
+  return /^[!-~]+$/.test(token);
+}
+
+function found(token: string, source: TokenSource): TokenResult {
+  return isOneToken(token)
+    ? { ok: true, token, source }
+    : {
+        ok: false,
+        message: `The GitHub token ${SOURCE_LABEL[source]} holds a space, a line break or another character that no token has. Copy the token again.`,
+      };
+}
+
 /** The first token found in the keychain, the environment, then gh. */
 export async function resolveToken(deps: TokenDeps): Promise<TokenResult> {
   let expired = false;
@@ -115,17 +138,17 @@ export async function resolveToken(deps: TokenDeps): Promise<TokenResult> {
   }
   if (stored !== null) {
     if (stored.expiresAt === null || Date.parse(stored.expiresAt) > deps.now()) {
-      return { ok: true, token: stored.token, source: 'keychain' };
+      return found(stored.token, 'keychain');
     }
     expired = true;
   }
   const env = envValue(deps.env, 'GITHUB_TOKEN');
   if (env !== undefined) {
-    return { ok: true, token: env, source: 'env' };
+    return found(env, 'env');
   }
   const gh = await deps.gh();
   if (gh !== null) {
-    return { ok: true, token: gh, source: 'gh' };
+    return found(gh, 'gh');
   }
   return {
     ok: false,
@@ -286,7 +309,7 @@ export interface PatCheck {
 /** Checks a pasted token with GitHub (`GET /user`). Throws a readable message. */
 export async function checkPat(f: typeof fetch, raw: string): Promise<PatCheck> {
   const token = raw.trim();
-  if (token === '' || /\s/.test(token)) {
+  if (!isOneToken(token)) {
     throw new Error('No token pasted. Run `npx showoffer login` again and paste one token.');
   }
   const res = await f('https://api.github.com/user', {

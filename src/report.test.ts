@@ -4,7 +4,14 @@ import { describe, expect, it } from 'vitest';
 
 import { QR_URL, siteLink } from './brand.ts';
 import { FIXTURE_SCAN } from './fixture.ts';
-import { changeTone, findMetric, formatValue, METRICS } from './metrics.ts';
+import {
+  changePercent,
+  changeTone,
+  findMetric,
+  formatChange,
+  formatValue,
+  METRICS,
+} from './metrics.ts';
 import { svgToPng } from './render.ts';
 import { reportSvg } from './report.ts';
 import { resolvePeriod, summaryMarkdown } from './scan.ts';
@@ -44,6 +51,29 @@ describe('report', () => {
       current: { ...FIXTURE_SCAN.current, months: [] },
     };
     expect(reportSvg(empty).svg).toContain('No activity in this period');
+    expect(reportSvg(empty).svg).not.toContain('vs before');
+  });
+
+  it('escapes the name of the person, and uses the login when there is none', () => {
+    const named = (name: string | null): string =>
+      reportSvg({ ...FIXTURE_SCAN, viewer: { ...FIXTURE_SCAN.viewer, name } }).svg;
+    expect(named('<b>"A" & B</b>')).toContain('>&lt;b&gt;&quot;A&quot; &amp; B&lt;/b&gt;</text>');
+    expect(named(null)).toContain('>octo-dev</text>');
+  });
+
+  it('labels at most 12 months of a long period', () => {
+    const months = Array.from({ length: 60 }, (_, i) => ({
+      month: `${String(2022 + Math.floor(i / 12))}-${String((i % 12) + 1).padStart(2, '0')}`,
+      prsMerged: 1,
+      prsOpened: 1,
+      reviews: 0,
+      issuesClosed: 0,
+      commits: 1,
+    }));
+    const long = reportSvg({ ...FIXTURE_SCAN, current: { ...FIXTURE_SCAN.current, months } }).svg;
+    const labels = [...long.matchAll(/>(\d{4}-\d{2})</g)].map((m) => m[1]);
+    expect(labels).toHaveLength(12);
+    expect(labels.slice(0, 2)).toEqual(['2022-01', '2022-06']);
   });
 });
 
@@ -62,6 +92,12 @@ describe('summaryMarkdown', () => {
         .split('\n')
         .filter((l) => l.startsWith('| ') && !l.startsWith('| Metric') && !l.startsWith('| ---')),
     ).toHaveLength(METRICS.length);
+  });
+
+  it('says there is nothing to compare with, instead of a change', () => {
+    const alone = summaryMarkdown({ ...FIXTURE_SCAN, previous: null });
+    expect(alone).toContain('compared with none');
+    expect(alone).toMatch(/\| PRs merged \| \d+ \| – \| no comparison \| neutral \|/);
   });
 });
 
@@ -83,6 +119,32 @@ describe('metrics', () => {
     expect(changeTone(prs, 0.5)).toBe('neutral');
     expect(formatValue(ttm, 72)).toBe('3.0 d');
     expect(formatValue(ttm, 0.25)).toBe('15 min');
+    expect(formatValue(ttm, 5.54)).toBe('5.5 h');
+    expect(formatValue(ttm, 20)).toBe('20 h');
+    expect(formatValue(prs, 1234)).toBe('1,234');
+    expect(formatValue(prs, null)).toBe('–');
+  });
+
+  it('has no change against nothing or zero', () => {
+    expect(changePercent(5, 4)).toBe(25);
+    expect(changePercent(5, 0)).toBeNull();
+    expect(changePercent(null, 4)).toBeNull();
+    expect(changePercent(5, null)).toBeNull();
+    expect([25, -25, null].map(formatChange)).toEqual([
+      '+25% vs before',
+      '-25% vs before',
+      'no comparison',
+    ]);
+  });
+
+  it('has no merge rate when no pull request was closed', () => {
+    const rate = findMetric('merge rate');
+    const { current } = FIXTURE_SCAN;
+    const totals = { ...current.totals, prsMerged: 3, prsClosedUnmerged: 1 };
+    expect(rate?.value({ ...current, totals })).toBe(75);
+    expect(
+      rate?.value({ ...current, totals: { ...totals, prsMerged: 0, prsClosedUnmerged: 0 } }),
+    ).toBeNull();
   });
 });
 
