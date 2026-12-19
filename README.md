@@ -227,8 +227,8 @@ The server takes the first token it finds, in this order:
 | Official MCP Registry    | [`io.github.4thwithme/highr`](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.4thwithme/highr)     | Listed                       |
 | Glama                    | [glama.ai/mcp/servers/4thwithme/showoffer-mcp](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp)                    | Listed                       |
 | npm                      | [npmjs.com/package/highr](https://www.npmjs.com/package/highr)                                                          | Published                    |
-| Claude Code plugin       | [`highr@highr`](https://github.com/highr-tech/showoffer-mcp/tree/main/plugin)                                            | Published                    |
-| ChatGPT and Codex plugin | [`highr@highr`](https://github.com/highr-tech/showoffer-mcp/tree/main/plugin/.codex-plugin)                              | Published                    |
+| Claude Code plugin       | [`highr@highr`](https://github.com/highr-tech/showoffer-mcp/tree/main/plugin)                                           | Published                    |
+| ChatGPT and Codex plugin | [`highr@highr`](https://github.com/highr-tech/showoffer-mcp/tree/main/plugin/.codex-plugin)                             | Published                    |
 | Awesome MCP Servers      | [punkpeye/awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers#version-control)                         | In review                    |
 | TensorBlock MCP Index    | [TensorBlock/awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/version-control.md) | Listed                       |
 | Awesome MCP List         | [MobinX/awesome-mcp-list](https://github.com/MobinX/awesome-mcp-list#-developer-tools)                                  | In review                    |
