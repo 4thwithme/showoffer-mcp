@@ -22,10 +22,10 @@ describe('report', () => {
 
   it('carries the logo, the site name, the link and a QR code', () => {
     expect(svg).toContain('#6a73fb'); // the logo's blue arc
-    expect(svg).toContain('ShowOffer.tech');
-    expect(svg).toContain('showoffer.tech');
+    expect(svg).toContain('Highr');
+    expect(svg).toContain('highr.tech');
     expect(svg).toContain('shape-rendering="crispEdges"');
-    expect(QR_URL).toBe('HTTPS://SHOWOFFER.TECH/Q');
+    expect(QR_URL).toBe('HTTPS://HIGHR.TECH/Q');
   });
 
   it('shows the person, the period and eight tiles', () => {
@@ -80,8 +80,8 @@ describe('report', () => {
 describe('summaryMarkdown', () => {
   const md = summaryMarkdown(FIXTURE_SCAN);
 
-  it('names ShowOffer and links the site with MCP tags', () => {
-    expect(md).toContain('by ShowOffer');
+  it('names Highr and links the site with MCP tags', () => {
+    expect(md).toContain('by Highr');
     expect(md).toContain(siteLink());
     expect(siteLink()).toContain('utm_source=mcp');
   });
@@ -183,7 +183,7 @@ describe('version', () => {
     const gemini = read('gemini-extension.json') as { version: string };
     expect(server.name).toBe(pkg.mcpName);
     expect(server.version).toBe(VERSION);
-    expect(server.packages.map((p) => [p.identifier, p.version])).toEqual([['showoffer', VERSION]]);
+    expect(server.packages.map((p) => [p.identifier, p.version])).toEqual([['highr', VERSION]]);
     expect(server.description.length).toBeLessThanOrEqual(100);
     expect(gemini.version).toBe(VERSION);
     const plugin = read('plugin/.claude-plugin/plugin.json') as {
@@ -208,9 +208,9 @@ describe('version', () => {
       }),
     );
     const pluginMcp = read('plugin/.mcp.json') as {
-      mcpServers: { showoffer: { args: string[] } };
+      mcpServers: { highr: { args: string[] } };
     };
-    expect(pluginMcp.mcpServers.showoffer.args).toEqual(['-y', `showoffer@${VERSION}`]);
+    expect(pluginMcp.mcpServers.highr.args).toEqual(['-y', `highr@${VERSION}`]);
     const mcpb = read('mcpb/manifest.json') as {
       name: string;
       version: string;
@@ -218,7 +218,7 @@ describe('version', () => {
       tools: { name: string }[];
     };
     expect([mcpb.name, mcpb.version, mcpb.description]).toEqual([
-      'showoffer',
+      'highr',
       VERSION,
       server.description,
     ]);

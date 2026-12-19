@@ -1,6 +1,6 @@
 import type { MonthBucket, PeriodStats, ScanResult } from './github/types.ts';
 
-/** A fictional scan for the tests and `showoffer preview`: never real GitHub data. */
+/** A fictional scan for the tests and `highr preview`: never real GitHub data. */
 function stats(from: string, to: string, scale: number, months: readonly string[]): PeriodStats {
   const buckets: MonthBucket[] = months.map((month, i) => ({
     month,

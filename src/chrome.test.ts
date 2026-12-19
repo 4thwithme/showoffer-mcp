@@ -48,7 +48,7 @@ const DRAWS: Record<string, Reply> = {
 };
 
 let dir = '';
-const savedChrome = process.env['SHOWOFFER_CHROME'];
+const savedChrome = process.env['HIGHR_CHROME'];
 
 beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), 'so-chrome-test-'));
@@ -59,9 +59,9 @@ afterEach(async () => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   if (savedChrome === undefined) {
-    delete process.env['SHOWOFFER_CHROME'];
+    delete process.env['HIGHR_CHROME'];
   } else {
-    process.env['SHOWOFFER_CHROME'] = savedChrome;
+    process.env['HIGHR_CHROME'] = savedChrome;
   }
   await rm(dir, { recursive: true, force: true });
 });
@@ -127,7 +127,7 @@ describe.skipIf(process.platform === 'win32')('launchChrome', () => {
     expect(args).toContain('--remote-debugging-pipe');
     expect(args.some((a) => a.startsWith('--remote-debugging-port'))).toBe(false);
     const profile = args.find((a) => a.startsWith('--user-data-dir='))?.split('=')[1] ?? '';
-    expect(profile).toContain('showoffer-chrome-');
+    expect(profile).toContain('highr-chrome-');
     expect(existsSync(profile)).toBe(true);
     await chrome.close();
     expect(existsSync(profile)).toBe(false);
@@ -194,7 +194,7 @@ describe.skipIf(process.platform === 'win32')('launchChrome', () => {
 describe.skipIf(process.platform === 'win32')('renderPages', () => {
   it('opens the local page, hands the scan and the job to it and takes every page', async () => {
     const second = { x: 0, y: 500, width: 960, height: 480 };
-    process.env['SHOWOFFER_CHROME'] = await standIn({
+    process.env['HIGHR_CHROME'] = await standIn({
       ...DRAWS,
       'render!': {
         result: {
@@ -230,7 +230,7 @@ describe.skipIf(process.platform === 'win32')('renderPages', () => {
   });
 
   it('prints the PDF at the size of the report page, in inches', async () => {
-    process.env['SHOWOFFER_CHROME'] = await standIn(DRAWS);
+    process.env['HIGHR_CHROME'] = await standIn(DRAWS);
     const r = await renderPages(FIXTURE_SCAN, { format: 'card', style: 'paper' }, { pdf: true });
     expect(r.pdf?.toString()).toBe('a pdf');
     const print = (await commands()).find((c) => c.method === 'Page.printToPDF');
@@ -245,7 +245,7 @@ describe.skipIf(process.platform === 'win32')('renderPages', () => {
     ['an empty report', { result: { result: { value: { ...ANSWER, pages: [] } } } }],
     ['an exception in the page', { result: { exceptionDetails: {} } }],
   ])('fails on %s instead of returning no pages', async (_, reply) => {
-    process.env['SHOWOFFER_CHROME'] = await standIn({
+    process.env['HIGHR_CHROME'] = await standIn({
       ...DRAWS,
       'render!': reply,
     });
@@ -255,7 +255,7 @@ describe.skipIf(process.platform === 'win32')('renderPages', () => {
   });
 
   it('fails when the renderer page never loads', async () => {
-    process.env['SHOWOFFER_CHROME'] = await standIn({
+    process.env['HIGHR_CHROME'] = await standIn({
       ...DRAWS,
       'ready?': { result: { result: { value: false } } },
     });
@@ -272,7 +272,7 @@ describe.skipIf(process.platform === 'win32')('renderPages', () => {
     ['Chrome does not start', { 'Target.createTarget': 'crash' }],
     ['Chrome crashes while drawing', { ...DRAWS, 'render!': 'crash' }],
   ])('stops the local page server when %s', async (_, replies) => {
-    process.env['SHOWOFFER_CHROME'] = await standIn(replies);
+    process.env['HIGHR_CHROME'] = await standIn(replies);
     vi.mocked(serveFolder).mockClear();
     await expect(renderPages(FIXTURE_SCAN, { format: 'card', style: 'paper' })).rejects.toThrow(
       'Chrome closed while drawing',
@@ -286,7 +286,7 @@ describe.skipIf(process.platform === 'win32')('renderPages', () => {
 
 describe('renderPages without a browser', () => {
   it('says which browsers it looked for and how to name one', async () => {
-    for (const name of ['SHOWOFFER_CHROME', 'PROGRAMFILES', 'PROGRAMFILES(X86)', 'LOCALAPPDATA']) {
+    for (const name of ['HIGHR_CHROME', 'PROGRAMFILES', 'PROGRAMFILES(X86)', 'LOCALAPPDATA']) {
       vi.stubEnv(name, undefined);
     }
     // Windows without its program folders: nowhere to look, whatever this machine has.
@@ -296,14 +296,14 @@ describe('renderPages without a browser', () => {
       style: 'paper',
     }).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(NoChromeError);
-    expect(String(err)).toContain('SHOWOFFER_CHROME');
+    expect(String(err)).toContain('HIGHR_CHROME');
   });
 });
 
 describe.skipIf(process.platform === 'win32')('renderWidgets', () => {
   it('cuts each widget out of a page of its own, and says what it left out', async () => {
     const box = { x: 28, y: 72, width: 369.4, height: 115 };
-    process.env['SHOWOFFER_CHROME'] = await standIn({
+    process.env['HIGHR_CHROME'] = await standIn({
       ...DRAWS,
       'render!': {
         result: { result: { value: { ...ANSWER, dropped: ['a note'] } } },

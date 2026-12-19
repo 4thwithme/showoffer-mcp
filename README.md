@@ -1,37 +1,40 @@
 <div align="center">
 
-<a href="https://showoffer.tech/?utm_source=github&utm_medium=readme&utm_campaign=mcp"><img src="docs/logo.svg" width="72" height="72" alt="ShowOffer logo"></a>
+<a href="https://highr.tech/?utm_source=github&utm_medium=readme&utm_campaign=mcp"><img src="docs/logo.svg" width="72" height="72" alt="Highr logo"></a>
 
-# ShowOffer MCP
+# Highr MCP
 
 **Your GitHub work as a report, inside Claude.**<br>
 PRs merged, reviews, time to merge, review speed, each against the period before.<br>
-Drawn as the same report as [showoffer.tech](https://showoffer.tech/?utm_source=github&utm_medium=readme&utm_campaign=mcp), with the same widgets, logo and QR code.
+Drawn as the same report as [highr.tech](https://highr.tech/?utm_source=github&utm_medium=readme&utm_campaign=mcp), with the same widgets, logo and QR code.
 
-[![npm](https://img.shields.io/npm/v/showoffer?color=6a73fb&label=npm%20showoffer)](https://www.npmjs.com/package/showoffer)
+[![npm](https://img.shields.io/npm/v/highr?color=6a73fb&label=npm%20highr)](https://www.npmjs.com/package/highr)
 [![node](https://img.shields.io/badge/node-%E2%89%A522-111111)](https://nodejs.org)
 [![MCP](https://img.shields.io/badge/MCP-stdio-6a73fb)](https://modelcontextprotocol.io)
 [![license](https://img.shields.io/badge/license-MIT-111111)](LICENSE)
 [![runs locally](https://img.shields.io/badge/runs-on%20your%20machine-111111)](#security)
-[![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.4thwithme%2Fshowoffer-6a73fb)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.4thwithme/showoffer)
-[![ShowOffer MCP server on Glama](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp/badges/score.svg)](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp)
+[![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.4thwithme%2Fhighr-6a73fb)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.4thwithme/highr)
+[![Highr MCP server on Glama](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp/badges/score.svg)](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp)
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/4thwithme/showoffer-mcp)
-[![Claude plugin](https://img.shields.io/badge/Claude-plugin%20showoffer%40showoffer-d97757)](#claude-code-plugin)
-[![ChatGPT and Codex plugin](https://img.shields.io/badge/ChatGPT%20%2B%20Codex-plugin%20showoffer%40showoffer-10a37f)](#chatgpt-desktop-app-and-codex)
+[![Claude plugin](https://img.shields.io/badge/Claude-plugin%20highr%40highr-d97757)](#claude-code-plugin)
+[![ChatGPT and Codex plugin](https://img.shields.io/badge/ChatGPT%20%2B%20Codex-plugin%20highr%40highr-10a37f)](#chatgpt-desktop-app-and-codex)
 
 [Install](#install) · [Plugin](#claude-code-plugin) · [ChatGPT](#chatgpt-desktop-app-and-codex) · [Desktop extension](#claude-desktop-extension) · [Token](#github-token) · [Directories](#mcp-directories) · [Examples](#examples) · [Prompts](#prompts) · [Tools](#tools) · [Privacy](#privacy) · [Security](#security) · [FAQ](#faq)
 
-<img src="docs/report-social-year.png" width="860" alt="A ShowOffer social post report made by the MCP server: profile, contribution calendar, radar and PRs merged">
+<img src="docs/report-social-year.png" width="860" alt="A Highr social post report made by the MCP server: profile, contribution calendar, radar and PRs merged">
 
 </div>
 
 ## What you get
 
 - **The numbers.** PRs merged, PRs reviewed, time to merge, time to first review, review response time, PR size, merge rate, commits, active days and abandoned PRs. Each number is compared with the period before and rated good or bad.
-- **The report.** The showoffer.tech report, with 6 formats, 5 presets and 50 widgets. You pick the format, the preset and the widgets in your own words. You get PNG pages and a PDF.
-- **Private.** It runs on your machine and reads GitHub only. Your token goes only to `api.github.com`. Nothing goes to a ShowOffer server.
+- **The report.** The highr.tech report, with 6 formats, 5 presets and 50 widgets. You pick the format, the preset and the widgets in your own words. You get PNG pages and a PDF.
+- **Private.** It runs on your machine and reads GitHub only. Your token goes only to `api.github.com`. Nothing goes to a Highr server.
 
 Use it for self-reviews, performance reviews, promotion cases, 1:1 prep, a CV, or a "GitHub wrapped" post.
+
+> [!NOTE]
+> Highr was ShowOffer until December 2026. The old npm package `showoffer` stops at 0.1.9. `highr` reads the token that `showoffer login` saved, and the old `SHOWOFFER_OUT` and `SHOWOFFER_CHROME` still work. In a client config, put `highr` in place of `showoffer`. The plugin: `claude plugin marketplace add 4thwithme/showoffer-mcp`, then `claude plugin install highr@highr`.
 
 ## Install
 
@@ -39,29 +42,29 @@ You need [Node.js 22+](https://nodejs.org). Chrome, Edge, Brave or Chromium draw
 
 ### Claude Code (CLI)
 
-<img src="docs/install-claude-code.gif" width="860" alt="Install in Claude Code: npx showoffer login with a personal access token, claude mcp add showoffer, then ask for a report">
+<img src="docs/install-claude-code.gif" width="860" alt="Install in Claude Code: npx highr login with a personal access token, claude mcp add highr, then ask for a report">
 
 <sub>[Watch as MP4](docs/install-claude-code.mp4)</sub>
 
 1. Save a GitHub token, once:
 
    ```bash
-   npx showoffer login
+   npx highr login
    ```
 
-   Paste a [personal access token](https://github.com/settings/tokens/new?scopes=repo,read:org,read:user&description=ShowOffer%20MCP) (classic, scopes `repo`, `read:org`, `read:user`). The input is hidden. The server checks the token with GitHub and puts it into your OS keychain.
+   Paste a [personal access token](https://github.com/settings/tokens/new?scopes=repo,read:org,read:user&description=Highr%20MCP) (classic, scopes `repo`, `read:org`, `read:user`). The input is hidden. The server checks the token with GitHub and puts it into your OS keychain.
 
 2. Add the server:
 
    ```bash
-   claude mcp add showoffer -- npx -y showoffer
+   claude mcp add highr -- npx -y highr
    ```
 
 3. Start `claude` and ask: _"Make my GitHub report for the last 12 months as a social post, year preset."_
 
 ### Claude Code plugin
 
-<img src="docs/install-claude-code-plugin.gif" width="860" alt="Install the Claude Code plugin: npx showoffer login, claude plugin marketplace add 4thwithme/showoffer-mcp, claude plugin install showoffer@showoffer, then ask for a self-review report">
+<img src="docs/install-claude-code-plugin.gif" width="860" alt="Install the Claude Code plugin: npx highr login, claude plugin marketplace add 4thwithme/showoffer-mcp, claude plugin install highr@highr, then ask for a self-review report">
 
 <sub>[Watch as MP4](docs/install-claude-code-plugin.mp4)</sub>
 
@@ -72,10 +75,10 @@ claude plugin marketplace add 4thwithme/showoffer-mcp
 ```
 
 ```bash
-claude plugin install showoffer@showoffer
+claude plugin install highr@highr
 ```
 
-In a session, `/plugin install showoffer --marketplace 4thwithme/showoffer-mcp` does both in one step. Save a token with `npx showoffer login` first, as in step 1 above.
+In a session, `/plugin install highr --marketplace 4thwithme/showoffer-mcp` does both in one step. Save a token with `npx highr login` first, as in step 1 above.
 
 ### ChatGPT desktop app and Codex
 
@@ -86,36 +89,36 @@ codex plugin marketplace add 4thwithme/showoffer-mcp
 ```
 
 ```bash
-codex plugin add showoffer@showoffer
+codex plugin add highr@highr
 ```
 
-Without the Codex CLI, use the copy inside the app: `/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex` on macOS. Save a token with `npx showoffer login` first, then restart the app and ask: _"Make a card of my last 3 months on GitHub."_
+Without the Codex CLI, use the copy inside the app: `/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex` on macOS. Save a token with `npx highr login` first, then restart the app and ask: _"Make a card of my last 3 months on GitHub."_
 
 ### Claude Desktop extension
 
 One file, no terminal and no config file. It works on macOS and Windows.
 
-1. Download [`showoffer.mcpb`](https://github.com/4thwithme/showoffer-mcp/releases/latest/download/showoffer.mcpb) from the latest release.
+1. Download [`highr.mcpb`](https://github.com/4thwithme/showoffer-mcp/releases/latest/download/highr.mcpb) from the latest release.
 2. Double-click it, or drag it into **Claude Desktop → Settings → Extensions**, then click **Install**.
-3. Paste a [personal access token](https://github.com/settings/tokens/new?scopes=repo,read:org,read:user&description=ShowOffer%20MCP) (classic, scopes `repo`, `read:org`, `read:user`) into **GitHub token**. Claude keeps it in your OS keychain. Leave it empty if you saved one with `npx showoffer login`.
+3. Paste a [personal access token](https://github.com/settings/tokens/new?scopes=repo,read:org,read:user&description=Highr%20MCP) (classic, scopes `repo`, `read:org`, `read:user`) into **GitHub token**. Claude keeps it in your OS keychain. Leave it empty if you saved one with `npx highr login`.
 4. Pick the **Report folder** for the PNG and PDF files (default: Downloads), turn the extension on and ask: _"Make my GitHub report for the last 12 months, one page, with legends."_
 
 The extension runs the same server on Claude Desktop's own Node.js.
 
 ### Claude Desktop (config file)
 
-<img src="docs/install-claude-desktop.gif" width="860" alt="Install in Claude Desktop: save a token, Settings, Developer, Edit Config, add showoffer, ask for a report">
+<img src="docs/install-claude-desktop.gif" width="860" alt="Install in Claude Desktop: save a token, Settings, Developer, Edit Config, add highr, ask for a report">
 
 <sub>[Watch as MP4](docs/install-claude-desktop.mp4)</sub>
 
-1. Save a GitHub token once, in a terminal: `npx showoffer login`.
+1. Save a GitHub token once, in a terminal: `npx highr login`.
 2. In Claude Desktop, open **Settings → Developer → Edit Config**.
-3. Add `showoffer` to `claude_desktop_config.json` and save the file:
+3. Add `highr` to `claude_desktop_config.json` and save the file:
 
    ```json
    {
      "mcpServers": {
-       "showoffer": { "command": "npx", "args": ["-y", "showoffer"] }
+       "highr": { "command": "npx", "args": ["-y", "highr"] }
      }
    }
    ```
@@ -132,7 +135,7 @@ The extension runs the same server on Claude Desktop's own Node.js.
 ```json
 {
   "mcpServers": {
-    "showoffer": { "command": "npx", "args": ["-y", "showoffer"] }
+    "highr": { "command": "npx", "args": ["-y", "highr"] }
   }
 }
 ```
@@ -145,7 +148,7 @@ The extension runs the same server on Claude Desktop's own Node.js.
 ```json
 {
   "servers": {
-    "showoffer": { "type": "stdio", "command": "npx", "args": ["-y", "showoffer"] }
+    "highr": { "type": "stdio", "command": "npx", "args": ["-y", "highr"] }
   }
 }
 ```
@@ -158,7 +161,7 @@ The extension runs the same server on Claude Desktop's own Node.js.
 ```json
 {
   "mcpServers": {
-    "showoffer": { "command": "npx", "args": ["-y", "showoffer"] }
+    "highr": { "command": "npx", "args": ["-y", "highr"] }
   }
 }
 ```
@@ -169,11 +172,11 @@ The extension runs the same server on Claude Desktop's own Node.js.
 <summary><b>Codex CLI</b> and <b>Gemini CLI</b></summary>
 
 ```bash
-codex mcp add showoffer -- npx -y showoffer
+codex mcp add highr -- npx -y highr
 ```
 
 ```bash
-gemini mcp add showoffer npx -y showoffer
+gemini mcp add highr npx -y highr
 ```
 
 </details>
@@ -195,7 +198,7 @@ Your report as images in your GitHub profile README, drawn again every week by a
      widgets:
        runs-on: ubuntu-latest
        steps:
-         - uses: 4thwithme/showoffer-mcp@v0.1.9
+         - uses: 4thwithme/showoffer-mcp@v0.2.0
            with:
              timezone: Europe/Madrid
              theme: auto # or light, dark
@@ -211,40 +214,40 @@ The default token sees public work only, and you need nothing else for it. To co
 
 **What runs with your token.** Only our own program: the Action installs no packages, and it stops when the program's hash is not the expected one. The token goes to `api.github.com` only. To allow no change at all, write the commit of the release in place of the tag: `uses: 4thwithme/showoffer-mcp@<commit>`.
 
-The same on your machine: `npx showoffer render --help`.
+The same on your machine: `npx highr render --help`.
 
 ### GitHub token
 
 The server takes the first token it finds, in this order:
 
-| Order | Source            | How to set it               | Sees                                                      | Where the token is               |
-| ----- | ----------------- | --------------------------- | --------------------------------------------------------- | -------------------------------- |
-| 1     | ShowOffer sign-in | `npx showoffer login`       | Every repository the personal access token reads          | OS keychain                      |
-|       |                   | `npx showoffer login --app` | Accounts where the ShowOffer Tech GitHub App is installed | OS keychain                      |
-| 2     | Environment       | `GITHUB_TOKEN`              | What the token reads                                      | Plain text in your client config |
-| 3     | GitHub CLI        | `gh auth login`             | What your `gh` token reads                                | OS keychain (by `gh`)            |
+| Order | Source        | How to set it           | Sees                                                      | Where the token is               |
+| ----- | ------------- | ----------------------- | --------------------------------------------------------- | -------------------------------- |
+| 1     | Highr sign-in | `npx highr login`       | Every repository the personal access token reads          | OS keychain                      |
+|       |               | `npx highr login --app` | Accounts where the ShowOffer Tech GitHub App is installed | OS keychain                      |
+| 2     | Environment   | `GITHUB_TOKEN`          | What the token reads                                      | Plain text in your client config |
+| 3     | GitHub CLI    | `gh auth login`         | What your `gh` token reads                                | OS keychain (by `gh`)            |
 
-- **Personal access token (default).** Make a [classic token](https://github.com/settings/tokens/new?scopes=repo,read:org,read:user&description=ShowOffer%20MCP) with `repo`, `read:org` and `read:user`. Without `repo` the scan does not see private repositories; without `read:org`, organisation repositories. The server never writes to GitHub. For a read-only token, make a fine-grained token with read-only Contents, Pull requests, Issues and Metadata on the repositories you choose. You can also pipe the token: `gh auth token | npx showoffer login`.
+- **Personal access token (default).** Make a [classic token](https://github.com/settings/tokens/new?scopes=repo,read:org,read:user&description=Highr%20MCP) with `repo`, `read:org` and `read:user`. Without `repo` the scan does not see private repositories; without `read:org`, organisation repositories. The server never writes to GitHub. For a read-only token, make a fine-grained token with read-only Contents, Pull requests, Issues and Metadata on the repositories you choose. You can also pipe the token: `gh auth token | npx highr login`.
 - **GitHub App (`--app`).** Open the link, type the code and approve on GitHub. No token to copy, but the scan sees only the accounts where you install the ShowOffer Tech GitHub App.
 - **OS keychain:** macOS Keychain, Windows Credential Manager, or Secret Service on Linux (GNOME Keyring, KWallet). A Linux machine without one (a server, a container) cannot save a token with `login`: use `GITHUB_TOKEN` or `gh auth login` there.
-- Use `GITHUB_TOKEN` only in CI. `npx showoffer status` shows the source and the kind of token. `npx showoffer logout` removes the stored token.
+- Use `GITHUB_TOKEN` only in CI. `npx highr status` shows the source and the kind of token. `npx highr logout` removes the stored token.
 
 ### MCP directories
 
-| Directory                | Listing                                                                                                                     | State                        |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| Official MCP Registry    | [`io.github.4thwithme/showoffer`](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.4thwithme/showoffer) | Listed                       |
-| Glama                    | [glama.ai/mcp/servers/4thwithme/showoffer-mcp](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp)                        | Listed                       |
-| npm                      | [npmjs.com/package/showoffer](https://www.npmjs.com/package/showoffer)                                                      | Published                    |
-| Claude Code plugin       | [`showoffer@showoffer`](https://github.com/4thwithme/showoffer-mcp/tree/main/plugin)                                        | Published                    |
-| ChatGPT and Codex plugin | [`showoffer@showoffer`](https://github.com/4thwithme/showoffer-mcp/tree/main/plugin/.codex-plugin)                          | Published                    |
-| Awesome MCP Servers      | [punkpeye/awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers#version-control)                             | In review                    |
-| TensorBlock MCP Index    | [TensorBlock/awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/version-control.md)     | Listed                       |
-| Awesome MCP List         | [MobinX/awesome-mcp-list](https://github.com/MobinX/awesome-mcp-list#-developer-tools)                                      | In review                    |
-| ToolSDK MCP Registry     | [toolsdk-ai/toolsdk-mcp-registry](https://github.com/toolsdk-ai/toolsdk-mcp-registry)                                       | In review                    |
-| MCP.so                   | [mcp.so](https://mcp.so)                                                                                                    | In review                    |
-| MCP Servers              | [mcpservers.org/servers/4thwithme/showoffer-mcp](https://mcpservers.org/servers/4thwithme/showoffer-mcp)                    | Listed                       |
-| Gemini CLI extensions    | [geminicli.com/extensions](https://geminicli.com/extensions)                                                                | Added by the gallery's crawl |
+| Directory                | Listing                                                                                                                 | State                        |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| Official MCP Registry    | [`io.github.4thwithme/highr`](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.4thwithme/highr)     | Listed                       |
+| Glama                    | [glama.ai/mcp/servers/4thwithme/showoffer-mcp](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp)                    | Listed                       |
+| npm                      | [npmjs.com/package/highr](https://www.npmjs.com/package/highr)                                                          | Published                    |
+| Claude Code plugin       | [`highr@highr`](https://github.com/4thwithme/showoffer-mcp/tree/main/plugin)                                            | Published                    |
+| ChatGPT and Codex plugin | [`highr@highr`](https://github.com/4thwithme/showoffer-mcp/tree/main/plugin/.codex-plugin)                              | Published                    |
+| Awesome MCP Servers      | [punkpeye/awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers#version-control)                         | In review                    |
+| TensorBlock MCP Index    | [TensorBlock/awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/version-control.md) | Listed                       |
+| Awesome MCP List         | [MobinX/awesome-mcp-list](https://github.com/MobinX/awesome-mcp-list#-developer-tools)                                  | In review                    |
+| ToolSDK MCP Registry     | [toolsdk-ai/toolsdk-mcp-registry](https://github.com/toolsdk-ai/toolsdk-mcp-registry)                                   | In review                    |
+| MCP.so                   | [mcp.so](https://mcp.so)                                                                                                | In review                    |
+| MCP Servers              | [mcpservers.org/servers/4thwithme/showoffer-mcp](https://mcpservers.org/servers/4thwithme/showoffer-mcp)                | Listed                       |
+| Gemini CLI extensions    | [geminicli.com/extensions](https://geminicli.com/extensions)                                                            | Added by the gallery's crawl |
 
 On [Glama](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp) you can also:
 
@@ -298,7 +301,7 @@ After the first scan, the assistant can redraw the report in about a second, wit
 | `render_report`  | Draws the last scan again with a different format, preset or widget list.                                                                                           |
 | `list_widgets`   | Lists the formats, presets and widgets, with the sizes each format allows.                                                                                          |
 | `explain_metric` | Tells how a metric is counted and which direction is better.                                                                                                        |
-| `report_link`    | Gives the link to the report generator on showoffer.tech.                                                                                                           |
+| `report_link`    | Gives the link to the report generator on highr.tech.                                                                                                               |
 
 ### Report options
 
@@ -312,20 +315,20 @@ After the first scan, the assistant can redraw the report in about a second, wit
 | `legends` | `true` adds one line under each widget: what it shows and how good the change is                                                         |
 | `pdf`     | `true` also saves a PDF                                                                                                                  |
 
-If a widget id is unknown or a widget does not fit, the server leaves it out and names it in the answer. The first three pages come back as images. All PNG pages and the PDF go to a `showoffer` folder in your temp folder. Set `SHOWOFFER_OUT` to save them in a different folder.
+If a widget id is unknown or a widget does not fit, the server leaves it out and names it in the answer. The first three pages come back as images. All PNG pages and the PDF go to a `highr` folder in your temp folder. Set `HIGHR_OUT` to save them in a different folder.
 
 ## Privacy
 
-Nothing reaches ShowOffer: no token, no GitHub data, no reports and no usage data. The server sends read-only requests to api.github.com only, Chrome loads your avatar from avatars.githubusercontent.com, and report files stay on your computer. Full policy: [showoffer.tech/privacy](https://showoffer.tech/privacy).
+Nothing reaches Highr: no token, no GitHub data, no reports and no usage data. The server sends read-only requests to api.github.com only, Chrome loads your avatar from avatars.githubusercontent.com, and report files stay on your computer. Full policy: [highr.tech/privacy](https://highr.tech/privacy).
 
 ## Security
 
 - **Token.** The server reads the token from the keychain, `gh` or the environment for each call. It keeps the token in memory only. It sends the token only in the `Authorization` header to `api.github.com`. Tokens never appear in errors, logs or tool results.
 - **Read-only.** The server runs only GraphQL read queries. It never writes to GitHub.
-- **No ShowOffer server.** There is no telemetry and no analytics. The only links go to showoffer.tech: the QR code and the links in the answers.
+- **No Highr server.** There is no telemetry and no analytics. The only links go to highr.tech: the QR code and the links in the answers.
 - **Local drawing.** A headless browser draws the report, with a new, empty profile each time. The server sends DevTools commands over a private pipe, so the browser opens no debugging port. The report page comes from a server on `127.0.0.1` that serves only the files of the report renderer. Your scan goes only into that local page.
 - **Your files.** Reports can name private repositories. The report folder is made with mode `0700` and each file with mode `0600`. The server refuses a folder that is a link or that another user owns.
-- **Access.** With `showoffer login`, the server sees what your personal access token can read. With `showoffer login --app`, it sees the accounts where you install the ShowOffer Tech GitHub App. The login checks a pasted token only with `api.github.com` and never prints it.
+- **Access.** With `highr login`, the server sees what your personal access token can read. With `highr login --app`, it sees the accounts where you install the ShowOffer Tech GitHub App. The login checks a pasted token only with `api.github.com` and never prints it.
 
 You can report a security problem through [GitHub private reporting](https://github.com/4thwithme/showoffer-mcp/security/advisories/new).
 
@@ -346,18 +349,18 @@ A scan of many repositories takes a few minutes, because it runs the same querie
 <details>
 <summary><b>I get a plain image, not the site's report</b></summary>
 
-The server did not find Chrome, Edge, Brave or Chromium. Install one, or set `SHOWOFFER_CHROME` to the path of the browser.
+The server did not find Chrome, Edge, Brave or Chromium. Install one, or set `HIGHR_CHROME` to the path of the browser.
 </details>
 
 <details>
 <summary><b>Can I make the report on the website?</b></summary>
 
-Yes. [showoffer.tech](https://showoffer.tech/report-generator?utm_source=github&utm_medium=readme&utm_campaign=mcp) makes the same report in your browser. You get a widget editor and you can share it to LinkedIn and X.
+Yes. [highr.tech](https://highr.tech/report-generator?utm_source=github&utm_medium=readme&utm_campaign=mcp) makes the same report in your browser. You get a widget editor and you can share it to LinkedIn and X.
 </details>
 
 ## Development
 
-This repository is built and released from the main ShowOffer repository, where it is the `mcp/` submodule.
+This repository is built and released from the main Highr repository, where it is the `mcp/` submodule.
 
 - `renderer/` is the site's report, built by `pnpm mcp:build` in the main repository.
 - `src/github/` is a copy of the site's GitHub data layer. `pnpm mcp:sync` in the main repository makes the copy, and a test fails when the copy and the site are different. So the MCP report counts the same things as the site.
@@ -373,4 +376,4 @@ pnpm release    # dry run; add --publish to publish to npm
 
 [MIT](LICENSE). Use it, change it and share it, also in commercial work. Keep the copyright notice.
 
-<div align="center"><sub>Made by <a href="https://showoffer.tech/?utm_source=github&utm_medium=readme&utm_campaign=mcp">ShowOffer.tech</a></sub></div>
+<div align="center"><sub>Made by <a href="https://highr.tech/?utm_source=github&utm_medium=readme&utm_campaign=mcp">Highr</a></sub></div>

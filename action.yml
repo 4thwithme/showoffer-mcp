@@ -50,11 +50,11 @@ runs:
     - name: Get the program and check its hash
       shell: bash
       env:
-        VERSION: 0.1.9
-        SHA512: cc613dd25521d4ffa42b3196b3aca5be4aa176482d66aec800e1f49c48b4d567ba0992653d3d442fac0f5a31343d7accf4be56451fc855d4344504f51e1b9860
+        VERSION: 0.2.0
+        SHA512: 55f5ac075a6778a5c57dcc8b5f8a6388120b1947c847f91f93dcc862b4525b988a7db328983908efe9c226ce3783077699540062ff33d8c83403340bea06a677
       run: |
         dir=$(mktemp -d "$RUNNER_TEMP/highr-program-XXXXXX")
-        curl -fsSL --proto '=https' --retry 5 --retry-all-errors -o "$dir/p.tgz" "https://registry.npmjs.org/showoffer/-/showoffer-$VERSION.tgz"
+        curl -fsSL --proto '=https' --retry 5 --retry-all-errors -o "$dir/p.tgz" "https://registry.npmjs.org/highr/-/highr-$VERSION.tgz"
         if ! echo "$SHA512  $dir/p.tgz" | sha512sum --check --status; then
           echo "::error::The program is not the one this version was made with. Nothing was run."
           exit 1
@@ -70,7 +70,7 @@ runs:
       run: |
         chrome=/opt/google/chrome/chrome
         if [ -x "$chrome" ]; then
-          echo "SHOWOFFER_CHROME=$chrome" >> "$GITHUB_ENV"
+          echo "HIGHR_CHROME=$chrome" >> "$GITHUB_ENV"
           "$chrome" --version
           timeout 90 "$chrome" --headless=new --user-data-dir="$(mktemp -d)" --dump-dom about:blank >/dev/null 2>&1 || echo "::warning::Chrome did not finish its first start."
         fi

@@ -2,7 +2,7 @@
  * Where the GitHub token comes from, in this order:
  *
  * 1. The OS keychain (macOS Keychain, Windows Credential Manager, Linux Secret Service), filled
- *    by `showoffer login`: a personal access token (sees every repository it can read), or with
+ *    by `highr login`: a personal access token (sees every repository it can read), or with
  *    `--app` a ShowOffer Tech GitHub App token (device flow; sees only the accounts where the app
  *    is installed). The token is never in a file, a config or a command line.
  * 2. `GITHUB_TOKEN` in the environment, for CI and for people who choose it. It sits in plain
@@ -10,7 +10,7 @@
  * 3. `gh auth token`: the GitHub CLI, which keeps its token in the OS keychain.
  *
  * The token goes only to api.github.com (and github.com for the login). It is never logged,
- * printed or sent to a ShowOffer server.
+ * printed or sent to a Highr server.
  */
 import { execFile } from 'node:child_process';
 
@@ -21,7 +21,9 @@ import { envValue } from './env.ts';
 /** The ShowOffer Tech GitHub App (prod). Public: a client id is not a secret. */
 export const GITHUB_APP_CLIENT_ID = 'Iv23liVscE7POuNPRu8z';
 
-const KEYCHAIN_SERVICE = 'showoffer';
+const KEYCHAIN_SERVICE = 'highr';
+/** The entry of the package `showoffer` (until 0.1.9): still read, and removed by `logout`. */
+const OLD_KEYCHAIN_SERVICE = 'showoffer';
 const KEYCHAIN_ACCOUNT = 'github-token';
 
 export type TokenSource = 'keychain' | 'env' | 'gh';
@@ -44,13 +46,14 @@ export const NO_KEYCHAIN_MESSAGE =
 
 type KeychainEntry = Pick<Entry, 'getPassword' | 'setPassword' | 'deleteCredential'>;
 
-/** The OS keychain entry `showoffer` / `github-token`, as JSON `{ token, expiresAt }`. */
+/** The OS keychain entry `highr` / `github-token`, as JSON `{ token, expiresAt }`. */
 export function keychainStore(
   entry: () => KeychainEntry = () => new Entry(KEYCHAIN_SERVICE, KEYCHAIN_ACCOUNT),
+  oldEntry: () => KeychainEntry = () => new Entry(OLD_KEYCHAIN_SERVICE, KEYCHAIN_ACCOUNT),
 ): TokenStore {
   return {
     get: () => {
-      const raw = entry().getPassword();
+      const raw = entry().getPassword() ?? oldEntry().getPassword();
       if (raw === null) {
         return null;
       }
@@ -72,7 +75,9 @@ export function keychainStore(
     },
     clear: () => {
       try {
-        return entry().deleteCredential();
+        const removed = entry().deleteCredential();
+        // Both, or the old token would come back after a sign-out.
+        return oldEntry().deleteCredential() || removed;
       } catch {
         throw new Error(NO_KEYCHAIN_MESSAGE);
       }
@@ -102,7 +107,7 @@ export type TokenResult =
   | { readonly ok: false; readonly message: string };
 
 export const NO_TOKEN =
-  'No GitHub token. Run `npx showoffer login` in a terminal and paste a personal access token (stored in your OS keychain), or sign in with the GitHub CLI (`gh auth login`).';
+  'No GitHub token. Run `npx highr login` in a terminal and paste a personal access token (stored in your OS keychain), or sign in with the GitHub CLI (`gh auth login`).';
 
 const SOURCE_LABEL: Readonly<Record<TokenSource, string>> = {
   keychain: 'in the OS keychain',
@@ -153,12 +158,12 @@ export async function resolveToken(deps: TokenDeps): Promise<TokenResult> {
   return {
     ok: false,
     message: expired
-      ? 'Your ShowOffer sign-in expired. Run `npx showoffer login` in a terminal again.'
+      ? 'Your Highr sign-in expired. Run `npx highr login` in a terminal again.'
       : NO_TOKEN,
   };
 }
 
-/** What kind of token it is, from GitHub's prefixes; for `showoffer status` only. */
+/** What kind of token it is, from GitHub's prefixes; for `highr status` only. */
 export function tokenKind(token: string): string {
   if (token.startsWith('ghp_') || token.startsWith('github_pat_')) {
     return 'personal access token';
@@ -224,7 +229,7 @@ async function postForm<T>(f: typeof fetch, url: string, body: Record<string, st
 /** GitHub's codes as next steps for the person. */
 function loginError(code: string, description: string | undefined): string {
   if (code === 'device_flow_disabled') {
-    return 'Sign-in with the ShowOffer GitHub App is off. Run `npx showoffer login` and paste a personal access token.';
+    return 'Sign-in with the Highr GitHub App is off. Run `npx highr login` and paste a personal access token.';
   }
   return description ?? code;
 }
@@ -274,7 +279,7 @@ export async function deviceLogin(
       case 'access_denied':
         throw new Error('Sign-in was cancelled on GitHub.');
       case 'expired_token':
-        throw new Error('The code expired. Run `npx showoffer login --app` again.');
+        throw new Error('The code expired. Run `npx highr login --app` again.');
       default:
         throw new Error(
           reply.error === undefined
@@ -283,7 +288,7 @@ export async function deviceLogin(
         );
     }
   }
-  throw new Error('The code expired. Run `npx showoffer login --app` again.');
+  throw new Error('The code expired. Run `npx highr login --app` again.');
 }
 
 // ---------------------------------------------------------------------------
@@ -292,7 +297,7 @@ export async function deviceLogin(
 
 /** A classic token with the scopes the scan reads; the same link as the site's Connect step. */
 export const PAT_URL =
-  'https://github.com/settings/tokens/new?scopes=repo,read:org,read:user&description=ShowOffer%20MCP';
+  'https://github.com/settings/tokens/new?scopes=repo,read:org,read:user&description=Highr%20MCP';
 
 /** Classic scopes the scan needs, and what is missing without each. */
 const PAT_SCOPES: readonly (readonly [string, string])[] = [
@@ -310,13 +315,13 @@ export interface PatCheck {
 export async function checkPat(f: typeof fetch, raw: string): Promise<PatCheck> {
   const token = raw.trim();
   if (!isOneToken(token)) {
-    throw new Error('No token pasted. Run `npx showoffer login` again and paste one token.');
+    throw new Error('No token pasted. Run `npx highr login` again and paste one token.');
   }
   const res = await f('https://api.github.com/user', {
     headers: {
       Accept: 'application/vnd.github+json',
       Authorization: `Bearer ${token}`,
-      'User-Agent': 'showoffer-mcp',
+      'User-Agent': 'highr-mcp',
     },
   });
   if (res.status === 401) {

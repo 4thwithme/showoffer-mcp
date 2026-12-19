@@ -158,7 +158,7 @@ describe('runRender', () => {
 
   it('prints its options', async () => {
     await runRender(['--help'], say, { token: tokens('t') });
-    expect(said[0]).toContain('showoffer render');
+    expect(said[0]).toContain('highr render');
   });
 });
 

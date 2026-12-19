@@ -92,9 +92,9 @@ afterEach(async () => {
   await rm(bin, { recursive: true, force: true });
 });
 
-/** Runs `showoffer <args>` in this process. */
-async function showoffer(...args: string[]): Promise<void> {
-  process.argv = ['node', 'showoffer', ...args];
+/** Runs `highr <args>` in this process. */
+async function highr(...args: string[]): Promise<void> {
+  process.argv = ['node', 'highr', ...args];
   vi.resetModules();
   await import('./cli.ts');
 }
@@ -111,13 +111,13 @@ function github(status: number, body: unknown, headers: Record<string, string> =
   );
 }
 
-describe('showoffer login', () => {
+describe('highr login', () => {
   it('checks a piped token with GitHub and keeps it in the keychain, unseen', async () => {
     github(200, { login: 'octo' }, { 'x-oauth-scopes': 'repo, read:org' });
     stdin.end(`${TOKEN}\n`);
-    await showoffer('login');
+    await highr('login');
     await said('GitHub account: @octo.');
-    expect(keychain.entry).toEqual(['showoffer', 'github-token']);
+    expect(keychain.entry).toEqual(['highr', 'github-token']);
     expect(JSON.parse(keychain.value ?? '')).toEqual({ token: TOKEN, expiresAt: null });
     expect(vi.mocked(fetch).mock.calls.map((c) => c[0])).toEqual(['https://api.github.com/user']);
     expect(stdout + stderr).not.toContain(TOKEN);
@@ -127,7 +127,7 @@ describe('showoffer login', () => {
   it('reads a typed token without showing it, with backspace, and names missing scopes', async () => {
     github(200, { login: 'octo' }, { 'x-oauth-scopes': 'repo' });
     stdin.isTTY = true;
-    await showoffer('login');
+    await highr('login');
     await said('Token (hidden): ');
     expect(stderr).toContain('https://github.com/settings/tokens/new');
     expect(rawModes).toEqual([true]);
@@ -142,7 +142,7 @@ describe('showoffer login', () => {
 
   it('stops on Ctrl-C, gives the terminal back and saves nothing', async () => {
     stdin.isTTY = true;
-    await showoffer('login');
+    await highr('login');
     await said('Token (hidden): ');
     stdin.write(`${TOKEN}\u0003`);
     await said('Cancelled.');
@@ -158,7 +158,7 @@ describe('showoffer login', () => {
   it('does not save a token GitHub refuses', async () => {
     github(401, { message: 'Bad credentials' });
     stdin.end(TOKEN);
-    await showoffer('login');
+    await highr('login');
     await said('GitHub does not accept this token');
     expect(keychain.value).toBeNull();
     expect(stdout + stderr).not.toContain(TOKEN);
@@ -169,7 +169,7 @@ describe('showoffer login', () => {
     github(200, { login: 'octo' });
     keychain.broken = true;
     stdin.end(TOKEN);
-    await showoffer('login');
+    await highr('login');
     await said('No OS keychain found');
     expect(stderr).not.toContain('Signed in');
     expect(stdout + stderr).not.toContain(TOKEN);
@@ -191,7 +191,7 @@ describe('showoffer login', () => {
       Promise.resolve(new Response(JSON.stringify(answers.shift()))),
     );
     vi.useFakeTimers({ now: new Date('2026-12-02T12:00:00Z') });
-    await showoffer('login', '--app');
+    await highr('login', '--app');
     await vi.advanceTimersByTimeAsync(0);
     expect(stderr).toContain('Open https://github.com/login/device and enter the code: ABCD-1234');
     expect(keychain.value).toBeNull();
@@ -205,53 +205,53 @@ describe('showoffer login', () => {
   });
 });
 
-describe('showoffer logout', () => {
+describe('highr logout', () => {
   it('removes the token, and says when there is none', async () => {
     keychain.value = JSON.stringify({ token: TOKEN, expiresAt: null });
-    await showoffer('logout');
+    await highr('logout');
     await said('Signed out: token removed');
     expect(keychain.value).toBeNull();
-    await showoffer('logout');
+    await highr('logout');
     await said('No stored token.');
   });
 });
 
-describe('showoffer status', () => {
+describe('highr status', () => {
   it('names the source and the kind of the token, never the token', async () => {
     keychain.value = JSON.stringify({ token: TOKEN, expiresAt: null });
-    await showoffer('status');
+    await highr('status');
     await said('Token found: keychain (personal access token).');
     expect(stdout + stderr).not.toContain(TOKEN);
   });
 
   it('says how to sign in when there is no token', async () => {
-    await showoffer('status');
-    await said('No GitHub token. Run `npx showoffer login`');
+    await highr('status');
+    await said('No GitHub token. Run `npx highr login`');
   });
 
   it.skipIf(process.platform === 'win32')('finds the sign-in of the GitHub CLI', async () => {
     await writeFile(join(bin, 'gh'), `#!/bin/sh\necho gho_${TOKEN}\n`);
     await chmod(join(bin, 'gh'), 0o755);
-    await showoffer('status');
+    await highr('status');
     await said('Token found: gh (OAuth token).');
     expect(stdout + stderr).not.toContain(TOKEN);
   });
 });
 
-describe('showoffer', () => {
+describe('highr', () => {
   it('prints its version', async () => {
-    await showoffer('--version');
+    await highr('--version');
     await said(VERSION);
   });
 
   it('refuses an unknown command with the usage and a failing exit code', async () => {
-    await showoffer('sign-in');
-    await said('Usage: showoffer');
+    await highr('sign-in');
+    await said('Usage: highr');
     expect(process.exitCode).toBe(1);
   });
 
   it('serves MCP on stdio, with nothing but protocol messages on stdout', async () => {
-    await showoffer();
+    await highr();
     const send = (msg: object): void => {
       stdin.write(`${JSON.stringify({ jsonrpc: '2.0', ...msg })}\n`);
     };
@@ -275,9 +275,9 @@ describe('showoffer', () => {
       .map((l) => JSON.parse(l) as { id: number; result: Record<string, unknown> });
     expect(hello).toMatchObject({
       id: 1,
-      result: { serverInfo: { name: 'showoffer', version: VERSION } },
+      result: { serverInfo: { name: 'highr', version: VERSION } },
     });
     expect(call).toMatchObject({ id: 2, result: { isError: true } });
-    expect(JSON.stringify(call)).toContain('npx showoffer login');
+    expect(JSON.stringify(call)).toContain('npx highr login');
   });
 });

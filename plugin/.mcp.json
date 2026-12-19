@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "showoffer": {
+    "highr": {
       "command": "npx",
-      "args": ["-y", "showoffer@0.1.9"],
+      "args": ["-y", "highr@0.2.0"],
       "env": {
         "GITHUB_TOKEN": "${user_config.github_token}"
       },

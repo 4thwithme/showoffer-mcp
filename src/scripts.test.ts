@@ -116,7 +116,7 @@ describe('mcpb', () => {
     await put('mcpb/manifest.json', JSON.stringify({ version: '1.2.3' }));
     await put(
       'package.json',
-      JSON.stringify({ name: 'showoffer', version: '1.2.3', dependencies: { zod: '^4.0.0' } }),
+      JSON.stringify({ name: 'highr', version: '1.2.3', dependencies: { zod: '^4.0.0' } }),
     );
     await native('@napi-rs/keyring', '2.1.0');
     await native('@resvg/resvg-js', '2.6.0');

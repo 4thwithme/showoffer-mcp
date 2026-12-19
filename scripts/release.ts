@@ -1,7 +1,7 @@
 /**
  * Release from the main repository: build the site's report renderer, copy the site's data
  * layer, check, build, pack, and with
- * `--publish` push the package `showoffer` to npm. Without it, a dry run that shows the files.
+ * `--publish` push the package `highr` to npm. Without it, a dry run that shows the files.
  *
  *   pnpm mcp:release            dry run
  *   pnpm mcp:release --publish  npm publish (needs `npm login`; npm asks for your 2FA code)

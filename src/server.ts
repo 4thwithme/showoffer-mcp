@@ -78,9 +78,9 @@ function textResult(
   return { content: [{ type: 'text', text }], isError };
 }
 
-/** The ShowOffer MCP server: five tools, nothing leaves the machine but calls to GitHub. */
+/** The Highr MCP server: five tools, nothing leaves the machine but calls to GitHub. */
 export function createServer(deps: ServerDeps = {}): McpServer {
-  const server = new McpServer({ name: 'showoffer', version: VERSION });
+  const server = new McpServer({ name: 'highr', version: VERSION });
 
   /** The last scan of this session, so `render_report` can redraw without scanning again. */
   let lastScan: ScanResult | null = null;
@@ -96,7 +96,7 @@ export function createServer(deps: ServerDeps = {}): McpServer {
       intro,
       '',
       files.renderer === 'site'
-        ? `Report drawn by ShowOffer: ${String(files.pngs.length)} page(s), ${opts.format ?? 'page'} format, ${opts.preset ?? 'standard'} preset.`
+        ? `Report drawn by Highr: ${String(files.pngs.length)} page(s), ${opts.format ?? 'page'} format, ${opts.preset ?? 'standard'} preset.`
         : 'Basic report image (the full report needs a local Chrome).',
       opts.redact === true ? REDACT_NOTE : '',
       ...files.notes.map((n) => `Note: ${n}`),
@@ -123,9 +123,9 @@ export function createServer(deps: ServerDeps = {}): McpServer {
   server.registerTool(
     'scan_github',
     {
-      title: 'GitHub report by ShowOffer',
+      title: 'GitHub report by Highr',
       description:
-        "Scans the signed-in person's own GitHub activity (read-only) and returns their engineering numbers (PRs merged, PRs reviewed, time to merge, time to first review, review response, PR size, merge rate, commits, active days, abandoned PRs, each against the period before) and the ShowOffer report as images, drawn exactly as showoffer.tech draws it. Pick the format, preset and widgets (see list_widgets). Use it for self-reviews, performance reviews, promotion cases, 1:1 prep, CVs, LinkedIn posts and 'GitHub wrapped' questions. A scan takes a few minutes; render_report redraws it in seconds.",
+        "Scans the signed-in person's own GitHub activity (read-only) and returns their engineering numbers (PRs merged, PRs reviewed, time to merge, time to first review, review response, PR size, merge rate, commits, active days, abandoned PRs, each against the period before) and the Highr report as images, drawn exactly as highr.tech draws it. Pick the format, preset and widgets (see list_widgets). Use it for self-reviews, performance reviews, promotion cases, 1:1 prep, CVs, LinkedIn posts and 'GitHub wrapped' questions. A scan takes a few minutes; render_report redraws it in seconds.",
       inputSchema: {
         period: z
           .enum(['3m', '6m', '12m', 'ytd', '2y', '5y'])
@@ -162,7 +162,7 @@ export function createServer(deps: ServerDeps = {}): McpServer {
   server.registerTool(
     'render_report',
     {
-      title: 'Redraw the ShowOffer report',
+      title: 'Redraw the Highr report',
       description:
         'Draws the last scan of this session again with another format, preset, widget list or legends, in seconds, without scanning GitHub again. Run scan_github first.',
       inputSchema: REPORT_SHAPE,
@@ -176,7 +176,7 @@ export function createServer(deps: ServerDeps = {}): McpServer {
         return await draw(
           lastScan,
           args,
-          `Report for @${lastScan.viewer.login}, ShowOffer (${siteLink()}).`,
+          `Report for @${lastScan.viewer.login}, Highr (${siteLink()}).`,
         );
       } catch (err) {
         return textResult(err instanceof Error ? err.message : 'Drawing the report failed.', true);
@@ -187,7 +187,7 @@ export function createServer(deps: ServerDeps = {}): McpServer {
   server.registerTool(
     'list_widgets',
     {
-      title: 'ShowOffer formats, presets and widgets',
+      title: 'Highr formats, presets and widgets',
       description:
         'Lists the report formats (card, social post, half page, one page, full report, dossier), the presets and every widget with the sizes it takes in each format, for the format, preset and widgets options of scan_github and render_report.',
       inputSchema: {
@@ -206,8 +206,8 @@ export function createServer(deps: ServerDeps = {}): McpServer {
   server.registerTool(
     'explain_metric',
     {
-      title: 'Explain a ShowOffer metric',
-      description: `Explains one engineering metric as ShowOffer counts it: the definition, which way is better and what to keep in mind. Names: ${METRICS.map(
+      title: 'Explain a Highr metric',
+      description: `Explains one engineering metric as Highr counts it: the definition, which way is better and what to keep in mind. Names: ${METRICS.map(
         (m) => m.name,
       ).join(', ')}`,
       inputSchema: {
@@ -230,7 +230,7 @@ export function createServer(deps: ServerDeps = {}): McpServer {
       }[m.better];
       return textResult(
         [
-          `${m.label} (${m.name}), as ShowOffer counts it`,
+          `${m.label} (${m.name}), as Highr counts it`,
           '',
           m.definition,
           better,
@@ -245,9 +245,9 @@ export function createServer(deps: ServerDeps = {}): McpServer {
   server.registerTool(
     'report_link',
     {
-      title: 'Link to the ShowOffer report generator',
+      title: 'Link to the Highr report generator',
       description:
-        'The link to make the full visual GitHub report on showoffer.tech: six formats from a card to a dossier, PNG, PDF or a post for LinkedIn and X. Free, read-only, the token stays in the browser.',
+        'The link to make the full visual GitHub report on highr.tech: six formats from a card to a dossier, PNG, PDF or a post for LinkedIn and X. Free, read-only, the token stays in the browser.',
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     () => textResult(`Make the full report at ${siteLink('/report-generator', 'report_link')}`),

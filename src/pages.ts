@@ -52,7 +52,7 @@ async function withRenderer<T>(scale: number, work: (send: Send) => Promise<T>):
   const binary = findChrome();
   if (binary === null) {
     throw new NoChromeError(
-      'No Chrome, Chromium, Edge or Brave found to draw the report. Install one, or set SHOWOFFER_CHROME to its path.',
+      'No Chrome, Chromium, Edge or Brave found to draw the report. Install one, or set HIGHR_CHROME to its path.',
     );
   }
   const server = await serveFolder(RENDERER_DIR);

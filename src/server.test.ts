@@ -77,7 +77,7 @@ describe('MCP server', () => {
     });
     const res = await client.callTool({ name: 'scan_github', arguments: {} });
     expect(res.isError).toBe(true);
-    expect(firstText(res)).toContain('npx showoffer login');
+    expect(firstText(res)).toContain('npx highr login');
     expect(graphqlFn).not.toHaveBeenCalled();
   });
 
@@ -102,12 +102,12 @@ describe('MCP server', () => {
       arguments: { name: 'time to merge' },
     });
     expect(firstText(res)).toContain('Lower is better.');
-    expect(firstText(res)).toContain('showoffer.tech');
+    expect(firstText(res)).toContain('highr.tech');
   });
 
   it('gives the report link with MCP tags', async () => {
     const client = await connect({ tokenDeps: noToken });
     const res = await client.callTool({ name: 'report_link', arguments: {} });
-    expect(firstText(res)).toContain('https://showoffer.tech/report-generator?utm_source=mcp');
+    expect(firstText(res)).toContain('https://highr.tech/report-generator?utm_source=mcp');
   });
 });

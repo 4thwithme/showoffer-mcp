@@ -1,9 +1,9 @@
 /**
- * `showoffer` (no command): the MCP server on stdio, for Claude, Cursor, VS Code.
- * `showoffer login`: paste a personal access token; checked with GitHub, kept in the OS keychain.
- * `showoffer login --app`: GitHub sign-in with the ShowOffer Tech GitHub App (device flow).
- * `showoffer logout`: removes it. `showoffer status`: says which token source is in use.
- * `showoffer render`: a scan drawn as one image per widget, for a GitHub README (`action.yml`).
+ * `highr` (no command): the MCP server on stdio, for Claude, Cursor, VS Code.
+ * `highr login`: paste a personal access token; checked with GitHub, kept in the OS keychain.
+ * `highr login --app`: GitHub sign-in with the ShowOffer Tech GitHub App (device flow).
+ * `highr logout`: removes it. `highr status`: says which token source is in use.
+ * `highr render`: a scan drawn as one image per widget, for a GitHub README (`action.yml`).
  *
  * stdout belongs to the MCP protocol when serving, so every message for people goes to stderr.
  */
@@ -27,7 +27,7 @@ function say(line: string): void {
 }
 
 const SAVED =
-  'Signed in. The token is in your OS keychain (service "showoffer"). It never leaves this machine except to GitHub.';
+  'Signed in. The token is in your OS keychain (service "highr"). It never leaves this machine except to GitHub.';
 
 /** Reads one line from the terminal without showing it, or all of stdin when it is piped. */
 async function readSecret(prompt: string): Promise<string> {
@@ -144,7 +144,7 @@ async function main(): Promise<void> {
       say(VERSION);
       return;
     default:
-      say('Usage: showoffer [serve|login [--app]|logout|status|render|--version]');
+      say('Usage: highr [serve|login [--app]|logout|status|render|--version]');
       process.exitCode = 1;
   }
 }

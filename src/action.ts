@@ -1,7 +1,7 @@
 /**
  * The program of the GitHub Action (`action.yml`), built into `dist/action.js` with everything it
  * needs inside: the Action installs no packages, so no other code runs next to the token. The
- * same as `showoffer render`, but with the token only from GITHUB_TOKEN, and a log made for
+ * same as `highr render`, but with the token only from GITHUB_TOKEN, and a log made for
  * everyone to read.
  */
 import { envValue } from './env.ts';

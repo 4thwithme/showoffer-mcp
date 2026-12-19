@@ -19,7 +19,7 @@ const PERIODS = ['3m', '6m', '12m', 'ytd', '2y', '5y'] as const satisfies readon
 /** `auto` draws both, and GitHub shows the one that fits the reader's own theme. */
 const THEMES = ['auto', 'light', 'dark'] as const;
 
-export const RENDER_USAGE = `Usage: showoffer render [options]
+export const RENDER_USAGE = `Usage: highr render [options]
   --widgets  id or id:size, separated by commas (default: the report page)
   --user     the GitHub login to read (default: the owner of the token)
   --period   ${PERIODS.join(', ')} (default 12m)
@@ -100,7 +100,7 @@ async function quietly(
         ? ` (${[...(err.status === null ? [] : [`HTTP ${String(err.status)}`]), ...err.errorTypes].join(', ')})`
         : '';
     throw new Error(
-      `The GitHub scan failed${detail === ' ()' ? '' : detail}. Check the token: it may be wrong, expired or without access. Run \`npx showoffer render\` on your machine to see GitHub's own message.`,
+      `The GitHub scan failed${detail === ' ()' ? '' : detail}. Check the token: it may be wrong, expired or without access. Run \`npx highr render\` on your machine to see GitHub's own message.`,
     );
   } finally {
     console.warn = warn;
@@ -111,7 +111,7 @@ async function quietly(
 }
 
 /**
- * `showoffer render`: scans GitHub and writes one PNG per widget, and `README.md` with the lines
+ * `highr render`: scans GitHub and writes one PNG per widget, and `README.md` with the lines
  * to paste. Names stay hidden unless asked, because the images go on a public page.
  */
 export async function runRender(

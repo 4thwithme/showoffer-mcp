@@ -1,6 +1,6 @@
-/** ShowOffer's name, links, logo and colours, as the site and its emails use them. */
+/** Highr's name, links, logo and colours, as the site and its emails use them. */
 
-export const SITE_URL = 'https://showoffer.tech';
+export const SITE_URL = 'https://highr.tech';
 
 /** UTM tags on every link the MCP server hands out, so GA4 counts the visits as MCP. */
 export function siteLink(path = '/report-generator', content = 'link'): string {

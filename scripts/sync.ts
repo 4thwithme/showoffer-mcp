@@ -1,5 +1,5 @@
 /**
- * Copies the ShowOffer site's GitHub data layer (client/src/github in the main repository,
+ * Copies the Highr site's GitHub data layer (client/src/github in the main repository,
  * where this repository is the `mcp/` submodule) into src/github, rewriting the site's `@/github/`
  * imports to relative ones. Run inside the main repository: `pnpm mcp:sync`.
  *
@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { copiedSource, SITE_GITHUB_DIR, SYNCED_FILES } from './synced.ts';
 
 if (!existsSync(SITE_GITHUB_DIR)) {
-  process.stderr.write('No ../client/src/github: run this inside the main ShowOffer repository.\n');
+  process.stderr.write('No ../client/src/github: run this inside the main Highr repository.\n');
   process.exit(1);
 }
 const site = (await readdir(SITE_GITHUB_DIR)).filter(

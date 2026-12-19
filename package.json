@@ -1,11 +1,11 @@
 {
-  "name": "showoffer",
-  "version": "0.1.9",
-  "mcpName": "io.github.4thwithme/showoffer",
-  "description": "ShowOffer MCP server: your GitHub pull requests, reviews and time to merge as a report inside Claude Code, Claude Desktop, Cursor, VS Code and other MCP clients. Runs on your machine; your token goes only to api.github.com.",
+  "name": "highr",
+  "version": "0.2.0",
+  "mcpName": "io.github.4thwithme/highr",
+  "description": "Highr MCP server: your GitHub pull requests, reviews and time to merge as a report inside Claude Code, Claude Desktop, Cursor, VS Code and other MCP clients. Runs on your machine; your token goes only to api.github.com.",
   "type": "module",
   "bin": {
-    "showoffer": "dist/cli.js"
+    "highr": "dist/cli.js"
   },
   "files": [
     "dist",
@@ -27,7 +27,7 @@
     "claude",
     "cursor"
   ],
-  "homepage": "https://showoffer.tech",
+  "homepage": "https://highr.tech",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/4thwithme/showoffer-mcp.git"
@@ -35,7 +35,7 @@
   "bugs": {
     "url": "https://github.com/4thwithme/showoffer-mcp/issues"
   },
-  "author": "ShowOffer (https://showoffer.tech)",
+  "author": "Highr (https://highr.tech)",
   "license": "MIT",
   "scripts": {
     "dev": "exit 0",

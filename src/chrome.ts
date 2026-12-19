@@ -10,16 +10,16 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { envValue } from './env.ts';
+import { ownValue } from './env.ts';
 
 import type { Readable, Writable } from 'node:stream';
 
-/** Where browsers live on macOS, Windows and Linux; `SHOWOFFER_CHROME` wins. */
+/** Where browsers live on macOS, Windows and Linux; `HIGHR_CHROME` wins. */
 export function chromeCandidates(
   env: Readonly<Record<string, string | undefined>>,
   platform: NodeJS.Platform,
 ): readonly string[] {
-  const own = envValue(env, 'SHOWOFFER_CHROME');
+  const own = ownValue(env, 'CHROME');
   const list: string[] = own === undefined ? [] : [own];
   if (platform === 'darwin') {
     list.push(
@@ -74,7 +74,7 @@ export function withoutSecrets(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
  * process or user on the machine can attach to it while it holds the scan.
  */
 export async function launchChrome(binary: string): Promise<Cdp> {
-  const profile = await mkdtemp(join(tmpdir(), 'showoffer-chrome-'));
+  const profile = await mkdtemp(join(tmpdir(), 'highr-chrome-'));
   const child: ChildProcess = spawn(
     binary,
     [

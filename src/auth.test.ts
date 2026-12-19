@@ -399,3 +399,33 @@ describe('keychainStore', () => {
     expect(store('{"token":"t","expiresAt":5}')).toEqual({ token: 't', expiresAt: null });
   });
 });
+
+describe('the keychain entry of the old package', () => {
+  const held = (start: string | null): Parameters<typeof keychainStore>[0] & object => {
+    let value = start;
+    return () => ({
+      getPassword: () => value,
+      setPassword: (next: string) => {
+        value = next;
+      },
+      deleteCredential: () => {
+        const had = value !== null;
+        value = null;
+        return had;
+      },
+    });
+  };
+  const saved = (token: string): string => JSON.stringify({ token, expiresAt: null });
+
+  it('is read when there is no new one, and the new one wins', () => {
+    expect(keychainStore(held(null), held(saved('old'))).get()?.token).toBe('old');
+    expect(keychainStore(held(saved('new')), held(saved('old'))).get()?.token).toBe('new');
+  });
+
+  it('goes with a sign-out', () => {
+    const store = keychainStore(held(null), held(saved('old')));
+    expect(store.clear()).toBe(true);
+    expect(store.get()).toBeNull();
+    expect(store.clear()).toBe(false);
+  });
+});

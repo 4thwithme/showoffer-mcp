@@ -9,8 +9,8 @@ import { renderPages } from './pages.ts';
 import { serveFolder } from './static.ts';
 
 describe('chromeCandidates', () => {
-  it('puts SHOWOFFER_CHROME first and knows each platform', () => {
-    expect(chromeCandidates({ SHOWOFFER_CHROME: '/x/chrome' }, 'linux')[0]).toBe('/x/chrome');
+  it('puts HIGHR_CHROME first and knows each platform', () => {
+    expect(chromeCandidates({ HIGHR_CHROME: '/x/chrome' }, 'linux')[0]).toBe('/x/chrome');
     expect(chromeCandidates({}, 'darwin')[0]).toContain('Google Chrome.app');
     expect(
       chromeCandidates({ PROGRAMFILES: 'C:\\\\PF' }, 'win32').some((p) => p.endsWith('chrome.exe')),

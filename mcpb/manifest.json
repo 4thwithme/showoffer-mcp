@@ -1,21 +1,21 @@
 {
   "$schema": "https://raw.githubusercontent.com/anthropics/mcpb/main/schemas/mcpb-manifest-v0.4.schema.json",
   "manifest_version": "0.4",
-  "name": "showoffer",
-  "display_name": "ShowOffer",
-  "version": "0.1.9",
+  "name": "highr",
+  "display_name": "Highr",
+  "version": "0.2.0",
   "description": "Your GitHub PRs, reviews and time to merge as a report you can share. Local; token only to GitHub.",
-  "long_description": "ShowOffer turns your own GitHub activity into numbers and a report for a self-review, promotion case, CV or post: PRs merged, reviews given, time to merge, time to first review, PR size, merge rate, commits and active days, each against the period before.\n\nThe report is the one showoffer.tech draws, in six formats from a card to a dossier, as PNG pages and a PDF. It runs on your computer. Your token goes only to api.github.com, read-only.\n\nAsk: \"Make my GitHub report for the last 12 months, one page, with legends.\"",
+  "long_description": "Highr turns your own GitHub activity into numbers and a report for a self-review, promotion case, CV or post: PRs merged, reviews given, time to merge, time to first review, PR size, merge rate, commits and active days, each against the period before.\n\nThe report is the one highr.tech draws, in six formats from a card to a dossier, as PNG pages and a PDF. It runs on your computer. Your token goes only to api.github.com, read-only.\n\nAsk: \"Make my GitHub report for the last 12 months, one page, with legends.\"",
   "author": {
-    "name": "ShowOffer",
-    "email": "feedback@showoffer.tech",
-    "url": "https://showoffer.tech"
+    "name": "Highr",
+    "email": "feedback@highr.tech",
+    "url": "https://highr.tech"
   },
   "repository": {
     "type": "git",
     "url": "https://github.com/4thwithme/showoffer-mcp"
   },
-  "homepage": "https://showoffer.tech",
+  "homepage": "https://highr.tech",
   "documentation": "https://github.com/4thwithme/showoffer-mcp#readme",
   "support": "https://github.com/4thwithme/showoffer-mcp/issues",
   "icon": "icon.png",
@@ -27,14 +27,14 @@
       "args": ["${__dirname}/dist/cli.js"],
       "env": {
         "GITHUB_TOKEN": "${user_config.github_token}",
-        "SHOWOFFER_OUT": "${user_config.output_dir}"
+        "HIGHR_OUT": "${user_config.output_dir}"
       }
     }
   },
   "tools": [
     {
       "name": "scan_github",
-      "description": "Scans your own GitHub activity (read-only) and returns your engineering numbers and the ShowOffer report as images."
+      "description": "Scans your own GitHub activity (read-only) and returns your engineering numbers and the Highr report as images."
     },
     {
       "name": "render_report",
@@ -50,7 +50,7 @@
     },
     {
       "name": "report_link",
-      "description": "The link to make the full visual report on showoffer.tech."
+      "description": "The link to make the full visual report on highr.tech."
     }
   ],
   "keywords": [
@@ -62,7 +62,7 @@
     "self-review"
   ],
   "license": "MIT",
-  "privacy_policies": ["https://showoffer.tech/privacy"],
+  "privacy_policies": ["https://highr.tech/privacy"],
   "compatibility": {
     "claude_desktop": ">=0.10.0",
     "platforms": ["darwin", "win32"],
@@ -74,7 +74,7 @@
     "github_token": {
       "type": "string",
       "title": "GitHub token",
-      "description": "A classic personal access token with the scopes repo, read:org and read:user (github.com/settings/tokens). Kept in your OS keychain by Claude. Leave empty to use a token saved with npx showoffer login or the gh CLI.",
+      "description": "A classic personal access token with the scopes repo, read:org and read:user (github.com/settings/tokens). Kept in your OS keychain by Claude. Leave empty to use a token saved with npx highr login or the gh CLI.",
       "sensitive": true,
       "required": false
     },

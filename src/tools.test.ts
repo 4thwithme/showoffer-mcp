@@ -229,7 +229,7 @@ let logged = '';
 
 beforeEach(async () => {
   out = await mkdtemp(join(tmpdir(), 'so-tools-test-'));
-  vi.stubEnv('SHOWOFFER_OUT', out);
+  vi.stubEnv('HIGHR_OUT', out);
   vi.stubGlobal('fetch', vi.fn());
   github((body) => json(200, { data: answer(body) }));
   state.catalog = CATALOG;
@@ -260,9 +260,9 @@ describe('scan_github', () => {
   it('returns the numbers and the report, and sends the token only to the GitHub API', async () => {
     const res = await call(await connect(), 'scan_github', ONE_MONTH);
     expect(res.isError).toBe(false);
-    expect(res.text).toContain('GitHub report for @octo by ShowOffer (Jan 2026');
+    expect(res.text).toContain('GitHub report for @octo by Highr (Jan 2026');
     expect(res.text).toContain('| PRs merged | 1 | 1 | 0% vs before | neutral |');
-    expect(res.text).toContain('Report drawn by ShowOffer: 1 page(s), page format');
+    expect(res.text).toContain('Report drawn by Highr: 1 page(s), page format');
     expect(res.images).toEqual(['page 1']);
 
     const calls = vi.mocked(fetch).mock.calls;
@@ -455,7 +455,7 @@ describe('render_report', () => {
     // Three pages in the answer, all five and the PDF in the folder.
     expect(res.images).toEqual(['page 1', 'page 2', 'page 3']);
     expect(res.text).toContain('Showing the first 3 pages here');
-    const base = 'showoffer-octo-2026-01-31-report-year';
+    const base = 'highr-octo-2026-01-31-report-year';
     const files = [...[1, 2, 3, 4, 5].map((n) => `${base}-${String(n)}.png`), `${base}.pdf`];
     expect(await readdir(out)).toEqual(expect.arrayContaining(files));
     expect(await readFile(join(out, `${base}-5.png`), 'utf8')).toBe('page 5');
@@ -500,7 +500,7 @@ describe('render_report', () => {
     expect(res.isError).toBe(false);
     expect(res.text).toContain('Basic report image');
     expect(res.text).toContain(note);
-    const file = join(out, 'showoffer-octo-2026-01-31-page-standard-basic.png');
+    const file = join(out, 'highr-octo-2026-01-31-page-standard-basic.png');
     expect(res.text).toContain(file);
     expect((await readFile(file)).subarray(1, 4).toString()).toBe('PNG');
     expect(res.images[0]?.slice(1, 4)).toBe('PNG');

@@ -1,5 +1,5 @@
 /**
- * Packs the Claude Desktop extension `build/showoffer.mcpb` from the built package (run after
+ * Packs the Claude Desktop extension `build/highr.mcpb` from the built package (run after
  * `scripts/build.ts` and the renderer build): `mcpb/manifest.json`, the icon, `dist`, `assets`,
  * `renderer` and the production dependencies, with the native keyring and resvg binaries for every
  * platform Claude Desktop runs on, so one file installs on macOS and Windows.
@@ -89,4 +89,4 @@ run(
 );
 
 run('npx', ['-y', MCPB_CLI, 'validate', join(stage, 'manifest.json')]);
-run('npx', ['-y', MCPB_CLI, 'pack', stage, join('build', 'showoffer.mcpb')]);
+run('npx', ['-y', MCPB_CLI, 'pack', stage, join('build', 'highr.mcpb')]);

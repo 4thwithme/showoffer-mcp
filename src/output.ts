@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { loadCatalog, presetStyle, type FormatId, type PresetName } from './catalog.ts';
-import { envValue } from './env.ts';
+import { ownValue } from './env.ts';
 import { NoChromeError, renderPages } from './pages.ts';
 import { svgToPng } from './render.ts';
 import { reportSvg } from './report.ts';
@@ -31,9 +31,9 @@ export interface ReportFiles {
   readonly widgets: readonly { readonly id: string; readonly size: string }[];
 }
 
-/** Where the files go: `SHOWOFFER_OUT`, else a `showoffer` folder in the temp folder. */
+/** Where the files go: `HIGHR_OUT`, else a `highr` folder in the temp folder. */
 function outDir(): string {
-  return envValue(process.env, 'SHOWOFFER_OUT') ?? join(tmpdir(), 'showoffer');
+  return ownValue(process.env, 'OUT') ?? join(tmpdir(), 'highr');
 }
 
 /**
@@ -46,7 +46,7 @@ async function ownDir(dir: string): Promise<void> {
   const uid = process.getuid?.();
   if (!st.isDirectory() || (uid !== undefined && st.uid !== uid)) {
     throw new Error(
-      `${dir} is not a folder of yours. Set SHOWOFFER_OUT to a folder you own for the report files.`,
+      `${dir} is not a folder of yours. Set HIGHR_OUT to a folder you own for the report files.`,
     );
   }
 }
@@ -65,7 +65,7 @@ export async function reportFiles(scan: ScanResult, opts: ReportOptions): Promis
   await ownDir(dir);
   const format = opts.format ?? 'page';
   const preset = opts.preset ?? 'standard';
-  const base = `showoffer-${scan.viewer.login}-${scan.current.period.to}-${format}-${preset}${opts.redact === true ? '-redacted' : ''}`;
+  const base = `highr-${scan.viewer.login}-${scan.current.period.to}-${format}-${preset}${opts.redact === true ? '-redacted' : ''}`;
   const catalog = loadCatalog();
   try {
     if (catalog === null) {

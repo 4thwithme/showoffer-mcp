@@ -1,11 +1,11 @@
 {
-  "name": "showoffer",
-  "version": "0.1.9",
+  "name": "highr",
+  "version": "0.2.0",
   "description": "Your GitHub PRs, reviews and time to merge as a report you can share. Local; token only to GitHub.",
   "mcpServers": {
-    "showoffer": {
+    "highr": {
       "command": "npx",
-      "args": ["-y", "showoffer"]
+      "args": ["-y", "highr"]
     }
   }
 }

@@ -23,4 +23,4 @@ if (!pinned.includes(hex)) {
   throw new Error('action.yml has no SHA512 line.');
 }
 await writeFile('action.yml', pinned);
-process.stderr.write(`action.yml runs showoffer ${pack.version}, sha512 ${hex.slice(0, 12)}...\n`);
+process.stderr.write(`action.yml runs highr ${pack.version}, sha512 ${hex.slice(0, 12)}...\n`);

@@ -111,9 +111,9 @@ function monthChart(
 }
 
 /**
- * The report as one SVG: ShowOffer logo and name, who and when, eight metric tiles with the
+ * The report as one SVG: Highr logo and name, who and when, eight metric tiles with the
  * change against the period before, the months chart, and a footer with the QR code and the
- * link to the full report on showoffer.tech.
+ * link to the full report on highr.tech.
  */
 export function reportSvg(r: ScanResult): {
   readonly svg: string;
@@ -127,7 +127,7 @@ export function reportSvg(r: ScanResult): {
   const parts: string[] = [
     `<rect width="${String(w)}" height="100%" fill="${COLORS.page}"/>`,
     logoSvg(PAD, PAD, 44),
-    text(PAD + 58, PAD + 31, 'ShowOffer.tech', { size: 26, weight: 600 }),
+    text(PAD + 58, PAD + 31, 'Highr', { size: 26, weight: 600 }),
     text(w - PAD, PAD + 31, formatPeriod(days), {
       size: 18,
       color: COLORS.inkSecondary,
@@ -164,7 +164,7 @@ export function reportSvg(r: ScanResult): {
       size: 26,
       weight: 600,
     }),
-    text(PAD + qr + 44, footTop + 114, 'showoffer.tech', {
+    text(PAD + qr + 44, footTop + 114, 'highr.tech', {
       size: 24,
       weight: 600,
       color: COLORS.accent,
