@@ -7,7 +7,7 @@ export interface WidgetChoice {
 
 /** The widgets of the README when the person names none: the report page, one image each. */
 export const DEFAULT_WIDGETS =
-  'kpi-reviews:S, kpi-merge-time:S, kpi-review-response:S, kpi-active-span:S, prs-per-month:M, commits-per-month:M, profile-radar:M, review-outcomes:M, merge-methods:M, pr-time:M, pr-health:M, scores:M, kpi-after-hours:M, languages:M, productive-days:S, punch-card:S';
+  'kpi-reviews:S, kpi-merge-time:S, kpi-review-response:S, kpi-active-span:S, prs-per-month:M, commits-per-month:M, profile-radar:M, review-outcomes:M, merge-methods:M, pr-time:M, pr-health:M, scores:M, kpi-after-hours:M, languages:M, productive-days:L, punch-card:L';
 
 /** `kpi-prs:S, profile-radar` (commas, spaces or new lines) as a list. One image per widget. */
 export function parseWidgets(text: string): readonly WidgetChoice[] {

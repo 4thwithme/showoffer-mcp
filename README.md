@@ -180,14 +180,14 @@ gemini mcp add showoffer npx -y showoffer
 
 ### GitHub README widgets
 
-Your report as images in your GitHub profile README, drawn again every day by a GitHub Action. You set it up once. There is no account and no server: the scan runs in your own GitHub Actions.
+Your report as images in your GitHub profile README, drawn again every week by a GitHub Action. You set it up once. There is no account and no server: the scan runs in your own GitHub Actions.
 
 1. In your profile repository (`your-login/your-login`), add `.github/workflows/highr.yml`:
 
    ```yaml
    name: Highr widgets
    on:
-     schedule: [{ cron: '17 5 * * *' }]
+     schedule: [{ cron: '17 5 * * 1' }] # Mondays; every day: '17 5 * * *'
      workflow_dispatch:
    permissions:
      contents: write
@@ -195,7 +195,7 @@ Your report as images in your GitHub profile README, drawn again every day by a 
      widgets:
        runs-on: ubuntu-latest
        steps:
-         - uses: 4thwithme/showoffer-mcp@v0.1.7
+         - uses: 4thwithme/showoffer-mcp@v0.1.8
            with:
              timezone: Europe/Madrid
              theme: auto # or light, dark

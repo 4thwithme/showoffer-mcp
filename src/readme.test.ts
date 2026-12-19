@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadCatalog } from './catalog.ts';
 import { FIXTURE_SCAN } from './fixture.ts';
 import { renderWidgets, type WidgetImage } from './pages.ts';
-import { readmeSnippet, runRender } from './readme.ts';
+import { ACTION_LINK, README_LINK, readmeSnippet, runRender } from './readme.ts';
 import { runScan } from './scan.ts';
 
 import type { TokenDeps } from './auth.ts';
@@ -137,6 +137,12 @@ it('lets the theme of the reader pick the image', () => {
   expect(readmeSnippet([{ id: 'a', width: 369 }], new Map(), 'b', ['light', 'dark'])).toContain(
     '<picture><source media="(prefers-color-scheme: dark)" srcset="b/a-dark.png"><img src="b/a.png"',
   );
+});
+
+it('says where the widgets come from and how to get them', () => {
+  const text = readmeSnippet([{ id: 'a', width: 369 }], new Map(), 'b');
+  expect(text).toContain(`<a href="${README_LINK}">Highr</a>`);
+  expect(text).toContain(`<a href="${ACTION_LINK}">`);
 });
 
 it('gives a wide widget the whole row', () => {

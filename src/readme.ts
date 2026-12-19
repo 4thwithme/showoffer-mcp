@@ -33,6 +33,9 @@ export const RENDER_USAGE = `Usage: showoffer render [options]
 export const README_LINK =
   'https://highr.tech/?utm_source=github&utm_medium=readme&utm_campaign=widgets';
 
+/** How to get the widgets: the guide of the GitHub Action. */
+export const ACTION_LINK = 'https://github.com/4thwithme/showoffer-mcp#github-readme-widgets';
+
 function oneOf<T extends string>(name: string, value: string, all: readonly T[]): T {
   const found = all.find((x) => x === value);
   if (found === undefined) {
@@ -46,7 +49,7 @@ function fileName(id: string, theme: ThemeName, themes: readonly ThemeName[]): s
   return themes.length > 1 && theme === 'dark' ? `${id}-dark.png` : `${id}.png`;
 }
 
-/** The README lines: the images side by side, two in a row, each a link to the site. */
+/** The README lines: the images side by side, two in a row, each a link to the site, then where they come from. */
 export function readmeSnippet(
   images: readonly Pick<WidgetImage, 'id' | 'width'>[],
   titles: ReadonlyMap<string, string>,
@@ -63,7 +66,8 @@ export function readmeSnippet(
     // One link per image: a link around them all underlines the gaps between them.
     return `<a href="${README_LINK}">${picture}</a>`;
   });
-  return [...lines, ''].join('\n');
+  const credit = `<p align="center"><sub>Made with <a href="${README_LINK}">Highr</a> · <a href="${ACTION_LINK}">Add these widgets to your README</a></sub></p>`;
+  return [...lines, '', credit, ''].join('\n');
 }
 
 export interface RenderDeps {

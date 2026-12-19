@@ -70,7 +70,7 @@ runs:
         SHOW_NAMES: ${{ inputs.show-names }}
         BRANCH: ${{ inputs.branch }}
         OUT: ${{ runner.temp }}/highr-widgets
-        VERSION: 0.1.7
+        VERSION: 0.1.8
       run: |
         args=(--user "$LOGIN" --period "$PERIOD" --preset "$PRESET" --theme "$THEME" --out "$OUT")
         args+=(--base-url "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$BRANCH")

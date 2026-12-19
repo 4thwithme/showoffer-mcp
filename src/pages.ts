@@ -15,6 +15,8 @@ export interface PageJob {
   readonly legends?: boolean | undefined;
   /** Light paper (the default) or the site's dark theme. */
   readonly theme?: ThemeName | undefined;
+  /** Highr's name and address in a strip under the widget. */
+  readonly brand?: boolean | undefined;
 }
 
 export interface RenderedPages {
@@ -158,12 +160,12 @@ export interface WidgetImage {
   readonly png: Buffer;
 }
 
-/** Where a widget is on the drawn page. */
+/** Where a widget is on the drawn page, with the Highr strip under it when it has one. */
 async function widgetBox(send: Send, id: string): Promise<Box | null | undefined> {
   const selector = JSON.stringify(`[data-so-widget="${id}"]`);
   return evaluate<Box | null>(
     send,
-    `(() => { const e = document.querySelector(${selector}); if (e === null) return null; const r = e.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height }; })()`,
+    `(() => { const e = document.querySelector(${selector}); if (e === null) return null; const r = e.getBoundingClientRect(); const b = document.querySelector('[data-so-brand]'); return { x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height + (b === null ? 0 : b.getBoundingClientRect().height) }; })()`,
   );
 }
 
@@ -173,7 +175,7 @@ async function widgetBox(send: Send, id: string): Promise<Box | null | undefined
  */
 export async function renderWidgets(
   scan: ScanResult,
-  job: Omit<PageJob, 'format' | 'widgets' | 'theme'> & {
+  job: Omit<PageJob, 'format' | 'widgets' | 'theme' | 'brand'> & {
     readonly themes: readonly ThemeName[];
     readonly widgets: readonly {
       readonly id: string;
@@ -191,7 +193,13 @@ export async function renderWidgets(
     const { themes, widgets, ...rest } = job;
     for (const theme of themes) {
       for (const w of widgets) {
-        const answer = await drawJob(send, scan, { ...rest, theme, format: 'page', widgets: [w] });
+        const answer = await drawJob(send, scan, {
+          ...rest,
+          theme,
+          brand: true,
+          format: 'page',
+          widgets: [w],
+        });
         // What was left out is the same in every theme: said once.
         if (theme === themes[0]) {
           notes.push(...answer.dropped);
