@@ -5,7 +5,7 @@
   "description": "Your GitHub PRs, reviews and time to merge as a report you can share. Local; token only to GitHub.",
   "websiteUrl": "https://highr.tech/?utm_source=mcp-registry&utm_medium=listing&utm_campaign=mcp",
   "repository": {
-    "url": "https://github.com/highr-tech/showoffer-mcp",
+    "url": "https://github.com/highr-tech/highr-mcp",
     "source": "github",
     "id": "1480940208"
   },

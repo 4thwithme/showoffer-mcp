@@ -35,7 +35,7 @@ export const README_LINK =
   'https://highr.tech/?utm_source=github&utm_medium=readme&utm_campaign=widgets';
 
 /** How to get the widgets: the guide of the GitHub Action. */
-export const ACTION_LINK = 'https://github.com/highr-tech/showoffer-mcp#github-readme-widgets';
+export const ACTION_LINK = 'https://github.com/highr-tech/highr-mcp#github-readme-widgets';
 
 function oneOf<T extends string>(name: string, value: string, all: readonly T[]): T {
   const found = all.find((x) => x === value);

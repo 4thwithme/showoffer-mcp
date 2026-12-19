@@ -13,11 +13,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/highr-tech/showoffer-mcp"
+    "url": "https://github.com/highr-tech/highr-mcp"
   },
   "homepage": "https://highr.tech",
-  "documentation": "https://github.com/highr-tech/showoffer-mcp#readme",
-  "support": "https://github.com/highr-tech/showoffer-mcp/issues",
+  "documentation": "https://github.com/highr-tech/highr-mcp#readme",
+  "support": "https://github.com/highr-tech/highr-mcp/issues",
   "icon": "icon.png",
   "server": {
     "type": "node",

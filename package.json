@@ -30,10 +30,10 @@
   "homepage": "https://highr.tech",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/highr-tech/showoffer-mcp.git"
+    "url": "git+https://github.com/highr-tech/highr-mcp.git"
   },
   "bugs": {
-    "url": "https://github.com/highr-tech/showoffer-mcp/issues"
+    "url": "https://github.com/highr-tech/highr-mcp/issues"
   },
   "author": "Highr (https://highr.tech)",
   "license": "MIT",
