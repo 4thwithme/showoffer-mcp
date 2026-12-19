@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { launchChrome } from './chrome.ts';
 import { FIXTURE_SCAN } from './fixture.ts';
-import { NoChromeError, renderPages } from './pages.ts';
+import { NoChromeError, renderPages, renderWidgets } from './pages.ts';
 import { serveFolder } from './static.ts';
 
 import type * as StaticModule from './static.ts';
@@ -27,7 +27,11 @@ interface Command {
 }
 
 const PAGE = { x: 0, y: 0, width: 960, height: 480 };
-const ANSWER = { pages: [PAGE], dropped: [], widgets: [{ id: 'profile', size: 'M' }] };
+const ANSWER = {
+  pages: [PAGE],
+  dropped: [],
+  widgets: [{ id: 'profile', size: 'M' }],
+};
 
 /** A browser that loads the renderer and draws one page. */
 const DRAWS: Record<string, Reply> = {
@@ -35,8 +39,12 @@ const DRAWS: Record<string, Reply> = {
   'Target.attachToTarget': { result: { sessionId: 's1' } },
   'ready?': { result: { result: { value: true } } },
   'render!': { result: { result: { value: ANSWER } } },
-  'Page.captureScreenshot': { result: { data: Buffer.from('a png').toString('base64') } },
-  'Page.printToPDF': { result: { data: Buffer.from('a pdf').toString('base64') } },
+  'Page.captureScreenshot': {
+    result: { data: Buffer.from('a png').toString('base64') },
+  },
+  'Page.printToPDF': {
+    result: { data: Buffer.from('a pdf').toString('base64') },
+  },
 };
 
 let dir = '';
@@ -78,6 +86,7 @@ fs.createReadStream(null, { fd: 3 }).setEncoding('utf8').on('data', (chunk) => {
     let key = msg.method;
     if (key === 'Runtime.evaluate') {
       key = msg.params.expression.startsWith('typeof') ? 'ready?' : 'render!';
+      if (msg.params.expression.startsWith('(()')) key = 'box?';
     }
     const reply = replies[key] ?? { result: {} };
     if (reply === 'crash') process.exit(1);
@@ -142,7 +151,10 @@ describe.skipIf(process.platform === 'win32')('launchChrome', () => {
 
   it('passes on the reason when Chrome refuses a command', async () => {
     const chrome = await launchChrome(
-      await standIn({ ...DRAWS, 'Page.navigate': { error: 'Cannot navigate to invalid URL' } }),
+      await standIn({
+        ...DRAWS,
+        'Page.navigate': { error: 'Cannot navigate to invalid URL' },
+      }),
     );
     await expect(chrome.send('Page.navigate', { url: 'x' })).rejects.toThrow(
       'Cannot navigate to invalid URL',
@@ -185,7 +197,11 @@ describe.skipIf(process.platform === 'win32')('renderPages', () => {
     process.env['SHOWOFFER_CHROME'] = await standIn({
       ...DRAWS,
       'render!': {
-        result: { result: { value: { ...ANSWER, pages: [PAGE, second], dropped: ['kpi: full'] } } },
+        result: {
+          result: {
+            value: { ...ANSWER, pages: [PAGE, second], dropped: ['kpi: full'] },
+          },
+        },
       },
     });
     const job = { format: 'report', style: 'paper', legends: true };
@@ -218,14 +234,21 @@ describe.skipIf(process.platform === 'win32')('renderPages', () => {
     const r = await renderPages(FIXTURE_SCAN, { format: 'card', style: 'paper' }, { pdf: true });
     expect(r.pdf?.toString()).toBe('a pdf');
     const print = (await commands()).find((c) => c.method === 'Page.printToPDF');
-    expect(print?.params).toMatchObject({ paperWidth: 10, paperHeight: 5, printBackground: true });
+    expect(print?.params).toMatchObject({
+      paperWidth: 10,
+      paperHeight: 5,
+      printBackground: true,
+    });
   });
 
   it.each<[string, Reply]>([
     ['an empty report', { result: { result: { value: { ...ANSWER, pages: [] } } } }],
     ['an exception in the page', { result: { exceptionDetails: {} } }],
   ])('fails on %s instead of returning no pages', async (_, reply) => {
-    process.env['SHOWOFFER_CHROME'] = await standIn({ ...DRAWS, 'render!': reply });
+    process.env['SHOWOFFER_CHROME'] = await standIn({
+      ...DRAWS,
+      'render!': reply,
+    });
     await expect(renderPages(FIXTURE_SCAN, { format: 'card', style: 'paper' })).rejects.toThrow(
       'drew no pages',
     );
@@ -268,10 +291,43 @@ describe('renderPages without a browser', () => {
     }
     // Windows without its program folders: nowhere to look, whatever this machine has.
     vi.spyOn(process, 'platform', 'get').mockReturnValue('win32');
-    const err: unknown = await renderPages(FIXTURE_SCAN, { format: 'card', style: 'paper' }).catch(
-      (e: unknown) => e,
-    );
+    const err: unknown = await renderPages(FIXTURE_SCAN, {
+      format: 'card',
+      style: 'paper',
+    }).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(NoChromeError);
     expect(String(err)).toContain('SHOWOFFER_CHROME');
+  });
+});
+
+describe.skipIf(process.platform === 'win32')('renderWidgets', () => {
+  it('cuts each widget out of a page of its own, and says what it left out', async () => {
+    const box = { x: 28, y: 72, width: 369.4, height: 115 };
+    process.env['SHOWOFFER_CHROME'] = await standIn({
+      ...DRAWS,
+      'render!': {
+        result: { result: { value: { ...ANSWER, dropped: ['a note'] } } },
+      },
+      'box?': { result: { result: { value: box } } },
+    });
+    const r = await renderWidgets(FIXTURE_SCAN, {
+      style: 'paper',
+      themes: ['light', 'dark'],
+      widgets: [{ id: 'profile', size: 'M' }, { id: 'nope' }],
+    });
+    const png = Buffer.from('a png');
+    expect(r.images).toEqual([
+      { id: 'profile', size: 'M', theme: 'light', width: 369, height: 115, png },
+      { id: 'profile', size: 'M', theme: 'dark', width: 369, height: 115, png },
+    ]);
+    expect(r.notes).toEqual(['a note', 'a note']);
+    expect(
+      (await commands())
+        .filter((c) => c.method === 'Page.captureScreenshot')
+        .map((c) => c.params['clip']),
+    ).toEqual([
+      { ...box, scale: 1 },
+      { ...box, scale: 1 },
+    ]);
   });
 });

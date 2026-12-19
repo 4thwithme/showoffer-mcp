@@ -1,0 +1,161 @@
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { parseArgs } from 'node:util';
+
+import { asUser } from './asUser.ts';
+import { defaultTokenDeps, resolveToken, type TokenDeps } from './auth.ts';
+import { loadCatalog, PRESET_NAMES, presetStyle } from './catalog.ts';
+import { redactScan } from './github/redact.ts';
+import { renderWidgets, type ThemeName, type WidgetImage } from './pages.ts';
+import { runScan } from './scan.ts';
+import { DEFAULT_WIDGETS, parseWidgets } from './widgets.ts';
+
+import type { GraphqlFn } from './github/client.ts';
+import type { PeriodPresetId } from './github/period.ts';
+
+const PERIODS = ['3m', '6m', '12m', 'ytd', '2y', '5y'] as const satisfies readonly PeriodPresetId[];
+
+/** `auto` draws both, and GitHub shows the one that fits the reader's own theme. */
+const THEMES = ['auto', 'light', 'dark'] as const;
+
+export const RENDER_USAGE = `Usage: showoffer render [options]
+  --widgets  id or id:size, separated by commas (default: the report page)
+  --user     the GitHub login to read (default: the owner of the token)
+  --period   ${PERIODS.join(', ')} (default 12m)
+  --preset   ${PRESET_NAMES.join(', ')} (default standard)
+  --theme    ${THEMES.join(', ')} (default auto: both, the reader's GitHub theme picks one)
+  --out      folder for the images (default ./highr)
+  --base-url where the images will be, for the README lines
+  --no-legends  leave out the line under each widget
+  --show-names  show private repository, organization and people names (hidden by default)`;
+
+/** Where the images lead; tagged, so visits from READMEs can be counted. */
+export const README_LINK =
+  'https://highr.tech/?utm_source=github&utm_medium=readme&utm_campaign=widgets';
+
+function oneOf<T extends string>(name: string, value: string, all: readonly T[]): T {
+  const found = all.find((x) => x === value);
+  if (found === undefined) {
+    throw new Error(`--${name} must be one of: ${all.join(', ')}.`);
+  }
+  return found;
+}
+
+/** The image file of a widget: the dark one carries its theme when there are two. */
+function fileName(id: string, theme: ThemeName, themes: readonly ThemeName[]): string {
+  return themes.length > 1 && theme === 'dark' ? `${id}-dark.png` : `${id}.png`;
+}
+
+/** The README lines: the images side by side, two in a row, each a link to the site. */
+export function readmeSnippet(
+  images: readonly Pick<WidgetImage, 'id' | 'width'>[],
+  titles: ReadonlyMap<string, string>,
+  baseUrl: string,
+  themes: readonly ThemeName[] = ['light'],
+): string {
+  const base = baseUrl.replace(/\/+$/, '');
+  const lines = images.map((w) => {
+    const img = `<img src="${base}/${w.id}.png" width="${w.width > 400 ? '98' : '49'}%" alt="${titles.get(w.id) ?? w.id}">`;
+    const picture =
+      themes.length > 1
+        ? `<picture><source media="(prefers-color-scheme: dark)" srcset="${base}/${fileName(w.id, 'dark', themes)}">${img}</picture>`
+        : img;
+    // One link per image: a link around them all underlines the gaps between them.
+    return `<a href="${README_LINK}">${picture}</a>`;
+  });
+  return [...lines, ''].join('\n');
+}
+
+export interface RenderDeps {
+  readonly tokenDeps?: TokenDeps;
+  readonly graphqlFn?: GraphqlFn;
+}
+
+/**
+ * `showoffer render`: scans GitHub and writes one PNG per widget, and `README.md` with the lines
+ * to paste. Names stay hidden unless asked, because the images go on a public page.
+ */
+export async function runRender(
+  args: readonly string[],
+  say: (line: string) => void,
+  deps: RenderDeps = {},
+): Promise<void> {
+  const { values } = parseArgs({
+    args: [...args],
+    options: {
+      widgets: { type: 'string', default: DEFAULT_WIDGETS },
+      user: { type: 'string' },
+      period: { type: 'string', default: '12m' },
+      preset: { type: 'string', default: 'standard' },
+      theme: { type: 'string', default: 'auto' },
+      out: { type: 'string', default: 'highr' },
+      'base-url': { type: 'string', default: '.' },
+      'no-legends': { type: 'boolean', default: false },
+      'show-names': { type: 'boolean', default: false },
+      help: { type: 'boolean', default: false },
+    },
+  });
+  if (values.help) {
+    say(RENDER_USAGE);
+    return;
+  }
+  // Everything the person typed is checked first: a scan takes minutes.
+  const widgets = parseWidgets(values.widgets);
+  const period = oneOf('period', values.period, PERIODS);
+  const preset = oneOf('preset', values.preset, PRESET_NAMES);
+  const theme = oneOf('theme', values.theme, THEMES);
+  // Every preset but the plain one brings its own colours: a second theme would draw the same.
+  const ownLook = preset !== 'standard';
+  let themes: readonly ThemeName[] = ['light', 'dark'];
+  if (ownLook) {
+    themes = ['light'];
+  } else if (theme !== 'auto') {
+    themes = [theme];
+  }
+  const transport =
+    values.user === undefined ? deps.graphqlFn : asUser(values.user, deps.graphqlFn);
+  const catalog = loadCatalog();
+  if (catalog === null) {
+    throw new Error('The site renderer is not in this package.');
+  }
+  const known = new Map(catalog.widgets.map((w) => [w.id, w.title]));
+  const unknown = widgets.filter((w) => !known.has(w.id)).map((w) => w.id);
+  if (unknown.length > 0) {
+    throw new Error(`No such widget: ${unknown.join(', ')}.`);
+  }
+  const token = await resolveToken(deps.tokenDeps ?? defaultTokenDeps());
+  if (!token.ok) {
+    throw new Error(token.message);
+  }
+  say('Scanning GitHub. This takes a few minutes.');
+  const scan = await runScan(token.token, { period }, transport);
+  say(
+    `Read @${scan.viewer.login}: ${String(scan.scope.repos.length)} repositories, ${String(scan.requestCount)} requests.`,
+  );
+  const { images, notes } = await renderWidgets(values['show-names'] ? scan : redactScan(scan), {
+    style: presetStyle(catalog, preset),
+    legends: !values['no-legends'],
+    themes,
+    widgets,
+  });
+  notes.forEach((n) => {
+    say(`Note: ${n}`);
+  });
+  if (images.length === 0) {
+    throw new Error('No widget was drawn.');
+  }
+  await mkdir(values.out, { recursive: true });
+  for (const w of images) {
+    await writeFile(join(values.out, fileName(w.id, w.theme, themes)), w.png);
+  }
+  await writeFile(
+    join(values.out, 'README.md'),
+    readmeSnippet(
+      images.filter((w) => w.theme === themes[0]),
+      known,
+      values['base-url'],
+      themes,
+    ),
+  );
+  say(`Saved ${String(images.length)} images and README.md in ${values.out}.`);
+}

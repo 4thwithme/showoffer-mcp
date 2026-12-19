@@ -4,6 +4,8 @@ import { serveFolder } from './static.ts';
 
 import type { ScanResult } from './github/types.ts';
 
+export type ThemeName = 'light' | 'dark';
+
 export interface PageJob {
   readonly format: string;
   /** The renderer's style id (`paper`, `newyear`, ...). */
@@ -11,6 +13,8 @@ export interface PageJob {
   readonly widgets?:
     readonly { readonly id: string; readonly size?: string | undefined }[] | undefined;
   readonly legends?: boolean | undefined;
+  /** Light paper (the default) or the site's dark theme. */
+  readonly theme?: ThemeName | undefined;
 }
 
 export interface RenderedPages {
@@ -23,12 +27,7 @@ export interface RenderedPages {
 }
 
 interface Answer {
-  readonly pages: readonly {
-    readonly x: number;
-    readonly y: number;
-    readonly width: number;
-    readonly height: number;
-  }[];
+  readonly pages: readonly Box[];
   readonly dropped: readonly string[];
   readonly widgets: readonly { readonly id: string; readonly size: string }[];
 }
@@ -37,22 +36,23 @@ export class NoChromeError extends Error {
   override readonly name = 'NoChromeError';
 }
 
-/**
- * Draws the site's report in a local headless Chrome and takes each page as a PNG (and, with
- * `pdf`, the report as a PDF). The scan goes only into that local page.
- */
-export async function renderPages(
-  scan: ScanResult,
-  job: PageJob,
-  opts: { readonly scale?: number; readonly pdf?: boolean } = {},
-): Promise<RenderedPages> {
+type Send = (m: string, p?: Record<string, unknown>) => Promise<Record<string, unknown>>;
+
+interface Box {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** Opens the renderer in a local headless Chrome for `work`, and closes both at the end. */
+async function withRenderer<T>(scale: number, work: (send: Send) => Promise<T>): Promise<T> {
   const binary = findChrome();
   if (binary === null) {
     throw new NoChromeError(
       'No Chrome, Chromium, Edge or Brave found to draw the report. Install one, or set SHOWOFFER_CHROME to its path.',
     );
   }
-  const scale = opts.scale ?? 2;
   const server = await serveFolder(RENDERER_DIR);
   const chrome = await launchChrome(binary).catch(async (err: unknown) => {
     await server.close();
@@ -72,28 +72,67 @@ export async function renderPages(
     });
     await chrome.send('Page.navigate', { url: server.url });
     await waitForRenderer(chrome.send);
-    const res = await chrome.send('Runtime.evaluate', {
-      expression: `window.__showofferRender(${JSON.stringify(scan)}, ${JSON.stringify(job)})`,
-      awaitPromise: true,
-      returnByValue: true,
-    });
-    const answer = (res['result'] as { value?: Answer } | undefined)?.value;
-    if (answer === undefined || answer.pages.length === 0) {
-      throw new Error('The report renderer drew no pages.');
-    }
+    return await work(chrome.send);
+  } finally {
+    await chrome.close();
+    await server.close();
+  }
+}
+
+async function evaluate<T>(send: Send, expression: string): Promise<T | undefined> {
+  const res = await send('Runtime.evaluate', {
+    expression,
+    awaitPromise: true,
+    returnByValue: true,
+  });
+  return (res['result'] as { value?: T } | undefined)?.value;
+}
+
+async function drawJob(send: Send, scan: ScanResult, job: PageJob): Promise<Answer> {
+  const answer = await evaluate<Answer>(
+    send,
+    `window.__showofferRender(${JSON.stringify(scan)}, ${JSON.stringify(job)})`,
+  );
+  if (answer === undefined || answer.pages.length === 0) {
+    throw new Error('The report renderer drew no pages.');
+  }
+  return answer;
+}
+
+async function shoot(send: Send, box: Box): Promise<Buffer> {
+  const shot = await send('Page.captureScreenshot', {
+    format: 'png',
+    captureBeyondViewport: true,
+    clip: {
+      x: box.x,
+      y: box.y,
+      width: box.width,
+      height: box.height,
+      scale: 1,
+    },
+  });
+  return Buffer.from(String(shot['data']), 'base64');
+}
+
+/**
+ * Draws the site's report in a local headless Chrome and takes each page as a PNG (and, with
+ * `pdf`, the report as a PDF). The scan goes only into that local page.
+ */
+export async function renderPages(
+  scan: ScanResult,
+  job: PageJob,
+  opts: { readonly scale?: number; readonly pdf?: boolean } = {},
+): Promise<RenderedPages> {
+  return withRenderer(opts.scale ?? 2, async (send) => {
+    const answer = await drawJob(send, scan, job);
     const pngs: Buffer[] = [];
     for (const p of answer.pages) {
-      const shot = await chrome.send('Page.captureScreenshot', {
-        format: 'png',
-        captureBeyondViewport: true,
-        clip: { x: p.x, y: p.y, width: p.width, height: p.height, scale: 1 },
-      });
-      pngs.push(Buffer.from(String(shot['data']), 'base64'));
+      pngs.push(await shoot(send, p));
     }
     let pdf: Buffer | null = null;
     if (opts.pdf === true) {
       const first = answer.pages[0];
-      const out = await chrome.send('Page.printToPDF', {
+      const out = await send('Page.printToPDF', {
         printBackground: true,
         preferCSSPageSize: false,
         paperWidth: (first?.width ?? 794) / 96,
@@ -106,15 +145,76 @@ export async function renderPages(
       pdf = Buffer.from(String(out['data']), 'base64');
     }
     return { pngs, pdf, dropped: answer.dropped, widgets: answer.widgets };
-  } finally {
-    await chrome.close();
-    await server.close();
-  }
+  });
 }
 
-async function waitForRenderer(
-  send: (m: string, p?: Record<string, unknown>) => Promise<Record<string, unknown>>,
-): Promise<void> {
+export interface WidgetImage {
+  readonly id: string;
+  readonly size: string;
+  readonly theme: ThemeName;
+  /** Size in CSS pixels; the PNG has `scale` times as many. */
+  readonly width: number;
+  readonly height: number;
+  readonly png: Buffer;
+}
+
+/** Where a widget is on the drawn page. */
+async function widgetBox(send: Send, id: string): Promise<Box | null | undefined> {
+  const selector = JSON.stringify(`[data-so-widget="${id}"]`);
+  return evaluate<Box | null>(
+    send,
+    `(() => { const e = document.querySelector(${selector}); if (e === null) return null; const r = e.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height }; })()`,
+  );
+}
+
+/**
+ * Each widget as an image of its own, cut out of a one-page report that holds only it, so the
+ * images are the report's own widgets and any number of them fits. One browser for all.
+ */
+export async function renderWidgets(
+  scan: ScanResult,
+  job: Omit<PageJob, 'format' | 'widgets' | 'theme'> & {
+    readonly themes: readonly ThemeName[];
+    readonly widgets: readonly {
+      readonly id: string;
+      readonly size?: string | undefined;
+    }[];
+  },
+  opts: { readonly scale?: number } = {},
+): Promise<{
+  readonly images: readonly WidgetImage[];
+  readonly notes: readonly string[];
+}> {
+  return withRenderer(opts.scale ?? 2, async (send) => {
+    const images: WidgetImage[] = [];
+    const notes: string[] = [];
+    const { themes, widgets, ...rest } = job;
+    for (const theme of themes) {
+      for (const w of widgets) {
+        const answer = await drawJob(send, scan, { ...rest, theme, format: 'page', widgets: [w] });
+        // What was left out is the same in every theme: said once.
+        if (theme === themes[0]) {
+          notes.push(...answer.dropped);
+        }
+        const drawn = answer.widgets.find((x) => x.id === w.id);
+        const box = drawn === undefined ? undefined : await widgetBox(send, w.id);
+        if (drawn !== undefined && box !== undefined && box !== null) {
+          images.push({
+            id: w.id,
+            size: drawn.size,
+            theme,
+            width: Math.round(box.width),
+            height: Math.round(box.height),
+            png: await shoot(send, box),
+          });
+        }
+      }
+    }
+    return { images, notes };
+  });
+}
+
+async function waitForRenderer(send: Send): Promise<void> {
   const end = Date.now() + 20_000;
   while (Date.now() < end) {
     const r = await send('Runtime.evaluate', {

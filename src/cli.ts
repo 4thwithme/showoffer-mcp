@@ -3,6 +3,7 @@
  * `showoffer login`: paste a personal access token; checked with GitHub, kept in the OS keychain.
  * `showoffer login --app`: GitHub sign-in with the ShowOffer Tech GitHub App (device flow).
  * `showoffer logout`: removes it. `showoffer status`: says which token source is in use.
+ * `showoffer render`: a scan drawn as one image per widget, for a GitHub README (`action.yml`).
  *
  * stdout belongs to the MCP protocol when serving, so every message for people goes to stderr.
  */
@@ -17,6 +18,7 @@ import {
   resolveToken,
   tokenKind,
 } from './auth.ts';
+import { runRender } from './readme.ts';
 import { createServer } from './server.ts';
 import { VERSION } from './version.ts';
 
@@ -126,12 +128,15 @@ async function main(): Promise<void> {
     case 'status':
       await status();
       return;
+    case 'render':
+      await runRender(process.argv.slice(3), say);
+      return;
     case '--version':
     case '-v':
       say(VERSION);
       return;
     default:
-      say('Usage: showoffer [serve|login [--app]|logout|status|--version]');
+      say('Usage: showoffer [serve|login [--app]|logout|status|render|--version]');
       process.exitCode = 1;
   }
 }

@@ -178,6 +178,37 @@ gemini mcp add showoffer npx -y showoffer
 
 </details>
 
+### GitHub README widgets
+
+Your report as images in your GitHub profile README, drawn again every day by a GitHub Action. You set it up once. There is no account and no server: the scan runs in your own GitHub Actions.
+
+1. In your profile repository (`your-login/your-login`), add `.github/workflows/highr.yml`:
+
+   ```yaml
+   name: Highr widgets
+   on:
+     schedule: [{ cron: '17 5 * * *' }]
+     workflow_dispatch:
+   permissions:
+     contents: write
+   jobs:
+     widgets:
+       runs-on: ubuntu-latest
+       steps:
+         - uses: 4thwithme/showoffer-mcp@v0.1.7
+           with:
+             timezone: Europe/Madrid
+             theme: auto # or light, dark
+             # widgets: kpi-reviews:S, prs-per-month:M, calendar:L
+   ```
+
+2. Run it once: **Actions → Highr widgets → Run workflow**.
+3. Open the run, copy the lines under **Paste this into your README**, and paste them.
+
+The images are on the branch `highr-widgets`, which each run replaces. With `theme: auto` each widget is drawn light and dark, and GitHub shows the one that fits the reader's theme. The default token sees public work only. To count private work, save a [personal access token](https://github.com/settings/tokens/new?scopes=repo,read:org,read:user&description=Highr%20widgets) as the secret `HIGHR_TOKEN` and add `token: ${{ secrets.HIGHR_TOKEN }}`. Names of private repositories, organizations and people stay hidden unless you set `show-names: true`; counts are shown.
+
+The same on your machine: `npx showoffer render --help`.
+
 ### GitHub token
 
 The server takes the first token it finds, in this order:

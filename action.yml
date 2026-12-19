@@ -1,0 +1,96 @@
+name: Highr README widgets
+description: Your GitHub work as widgets in your profile README, drawn again on each run. No server, no account.
+author: Highr (https://highr.tech)
+branding:
+  icon: bar-chart-2
+  color: purple
+
+inputs:
+  widgets:
+    description: Widgets in order, as id or id:size, separated by commas. Empty draws the report page.
+    default: ''
+  user:
+    description: The GitHub login to read.
+    default: ${{ github.repository_owner }}
+  token:
+    description: The default token sees public work. For private work, pass a personal access token from a secret.
+    default: ${{ github.token }}
+  period:
+    description: 3m, 6m, 12m, ytd, 2y or 5y.
+    default: 12m
+  preset:
+    description: standard, year, year-light, shipper or collaborator.
+    default: standard
+  theme:
+    description: auto, light or dark. Auto draws both, and GitHub shows the one that fits the reader's theme.
+    default: auto
+  timezone:
+    description: Your time zone for the hour widgets, such as Europe/Madrid.
+    default: UTC
+  legends:
+    description: One line under each widget that says what it shows.
+    default: 'true'
+  show-names:
+    description: Show the names of private repositories, organizations and people.
+    default: 'false'
+  branch:
+    description: The branch that holds the images. Each run replaces it, so use one for this only.
+    default: highr-widgets
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+
+    - name: Draw the widgets
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}
+        TZ: ${{ inputs.timezone }}
+        WIDGETS: ${{ inputs.widgets }}
+        LOGIN: ${{ inputs.user }}
+        PERIOD: ${{ inputs.period }}
+        PRESET: ${{ inputs.preset }}
+        THEME: ${{ inputs.theme }}
+        LEGENDS: ${{ inputs.legends }}
+        SHOW_NAMES: ${{ inputs.show-names }}
+        BRANCH: ${{ inputs.branch }}
+        OUT: ${{ runner.temp }}/highr-widgets
+        VERSION: 0.1.7
+      run: |
+        args=(--user "$LOGIN" --period "$PERIOD" --preset "$PRESET" --theme "$THEME" --out "$OUT")
+        args+=(--base-url "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$BRANCH")
+        if [ -n "$WIDGETS" ]; then args+=(--widgets "$WIDGETS"); fi
+        if [ "$LEGENDS" != "true" ]; then args+=(--no-legends); fi
+        if [ "$SHOW_NAMES" = "true" ]; then args+=(--show-names); fi
+        npx --yes "showoffer@$VERSION" render "${args[@]}"
+
+    - name: Put the images on their own branch
+      shell: bash
+      env:
+        PUSH_TOKEN: ${{ github.token }}
+        WORKFLOW_BRANCH: ${{ github.ref_name }}
+        BRANCH: ${{ inputs.branch }}
+        OUT: ${{ runner.temp }}/highr-widgets
+      run: |
+        if [ -z "$BRANCH" ] || [ "$BRANCH" = "$WORKFLOW_BRANCH" ] || [ "$BRANCH" = "main" ] || [ "$BRANCH" = "master" ]; then
+          echo "::error::The images need a branch of their own: each run replaces it."
+          exit 1
+        fi
+        cd "$OUT"
+        git init -q -b "$BRANCH"
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add .
+        git commit -q -m "Update Highr widgets"
+        auth=$(printf 'x-access-token:%s' "$PUSH_TOKEN" | base64 -w0)
+        echo "::add-mask::$auth"
+        git -c "http.extraheader=AUTHORIZATION: basic $auth" push -q -f "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$BRANCH"
+        {
+          echo "### Paste this into your README"
+          echo '```html'
+          cat README.md
+          echo '```'
+        } >> "$GITHUB_STEP_SUMMARY"
