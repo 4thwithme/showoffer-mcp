@@ -208,12 +208,12 @@ The same on your machine: `npx highr render --help`.
 
 The server takes the first token it finds, in this order:
 
-| Order | Source        | How to set it           | Sees                                                      | Where the token is               |
-| ----- | ------------- | ----------------------- | --------------------------------------------------------- | -------------------------------- |
-| 1     | Highr sign-in | `npx highr login`       | Every repository the personal access token reads          | OS keychain                      |
+| Order | Source        | How to set it           | Sees                                                     | Where the token is               |
+| ----- | ------------- | ----------------------- | -------------------------------------------------------- | -------------------------------- |
+| 1     | Highr sign-in | `npx highr login`       | Every repository the personal access token reads         | OS keychain                      |
 |       |               | `npx highr login --app` | Accounts where the Highr Reports GitHub App is installed | OS keychain                      |
-| 2     | Environment   | `GITHUB_TOKEN`          | What the token reads                                      | Plain text in your client config |
-| 3     | GitHub CLI    | `gh auth login`         | What your `gh` token reads                                | OS keychain (by `gh`)            |
+| 2     | Environment   | `GITHUB_TOKEN`          | What the token reads                                     | Plain text in your client config |
+| 3     | GitHub CLI    | `gh auth login`         | What your `gh` token reads                               | OS keychain (by `gh`)            |
 
 - **Personal access token (default).** Make a [classic token](https://github.com/settings/tokens/new?scopes=repo,read:org,read:user&description=Highr%20MCP) with `repo`, `read:org` and `read:user`. Without `repo` the scan does not see private repositories; without `read:org`, organisation repositories. The server never writes to GitHub. For a read-only token, make a fine-grained token with read-only Contents, Pull requests, Issues and Metadata on the repositories you choose. You can also pipe the token: `gh auth token | npx highr login`.
 - **GitHub App (`--app`).** Open the link, type the code and approve on GitHub. No token to copy, but the scan sees only the accounts where you install the Highr Reports GitHub App.
