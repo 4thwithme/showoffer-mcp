@@ -270,7 +270,7 @@ describe('tokenKind', () => {
   it('names the token by its prefix', () => {
     expect(tokenKind('ghp_x')).toBe('personal access token');
     expect(tokenKind('github_pat_x')).toBe('personal access token');
-    expect(tokenKind('ghu_x')).toBe('ShowOffer Tech GitHub App');
+    expect(tokenKind('ghu_x')).toBe('Highr Reports GitHub App');
     expect(tokenKind('gho_x')).toBe('OAuth token');
     expect(tokenKind('x')).toBe('token');
   });

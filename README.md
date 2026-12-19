@@ -211,12 +211,12 @@ The server takes the first token it finds, in this order:
 | Order | Source        | How to set it           | Sees                                                      | Where the token is               |
 | ----- | ------------- | ----------------------- | --------------------------------------------------------- | -------------------------------- |
 | 1     | Highr sign-in | `npx highr login`       | Every repository the personal access token reads          | OS keychain                      |
-|       |               | `npx highr login --app` | Accounts where the ShowOffer Tech GitHub App is installed | OS keychain                      |
+|       |               | `npx highr login --app` | Accounts where the Highr Reports GitHub App is installed | OS keychain                      |
 | 2     | Environment   | `GITHUB_TOKEN`          | What the token reads                                      | Plain text in your client config |
 | 3     | GitHub CLI    | `gh auth login`         | What your `gh` token reads                                | OS keychain (by `gh`)            |
 
 - **Personal access token (default).** Make a [classic token](https://github.com/settings/tokens/new?scopes=repo,read:org,read:user&description=Highr%20MCP) with `repo`, `read:org` and `read:user`. Without `repo` the scan does not see private repositories; without `read:org`, organisation repositories. The server never writes to GitHub. For a read-only token, make a fine-grained token with read-only Contents, Pull requests, Issues and Metadata on the repositories you choose. You can also pipe the token: `gh auth token | npx highr login`.
-- **GitHub App (`--app`).** Open the link, type the code and approve on GitHub. No token to copy, but the scan sees only the accounts where you install the ShowOffer Tech GitHub App.
+- **GitHub App (`--app`).** Open the link, type the code and approve on GitHub. No token to copy, but the scan sees only the accounts where you install the Highr Reports GitHub App.
 - **OS keychain:** macOS Keychain, Windows Credential Manager, or Secret Service on Linux (GNOME Keyring, KWallet). A Linux machine without one (a server, a container) cannot save a token with `login`: use `GITHUB_TOKEN` or `gh auth login` there.
 - Use `GITHUB_TOKEN` only in CI. `npx highr status` shows the source and the kind of token. `npx highr logout` removes the stored token.
 
@@ -316,7 +316,7 @@ Nothing reaches Highr: no token, no GitHub data, no reports and no usage data. T
 - **No Highr server.** There is no telemetry and no analytics. The only links go to highr.tech: the QR code and the links in the answers.
 - **Local drawing.** A headless browser draws the report, with a new, empty profile each time. The server sends DevTools commands over a private pipe, so the browser opens no debugging port. The report page comes from a server on `127.0.0.1` that serves only the files of the report renderer. Your scan goes only into that local page.
 - **Your files.** Reports can name private repositories. The report folder is made with mode `0700` and each file with mode `0600`. The server refuses a folder that is a link or that another user owns.
-- **Access.** With `highr login`, the server sees what your personal access token can read. With `highr login --app`, it sees the accounts where you install the ShowOffer Tech GitHub App. The login checks a pasted token only with `api.github.com` and never prints it.
+- **Access.** With `highr login`, the server sees what your personal access token can read. With `highr login --app`, it sees the accounts where you install the Highr Reports GitHub App. The login checks a pasted token only with `api.github.com` and never prints it.
 
 You can report a security problem through [GitHub private reporting](https://github.com/4thwithme/showoffer-mcp/security/advisories/new).
 

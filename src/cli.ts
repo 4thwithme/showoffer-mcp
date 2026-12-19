@@ -1,7 +1,7 @@
 /**
  * `highr` (no command): the MCP server on stdio, for Claude, Cursor, VS Code.
  * `highr login`: paste a personal access token; checked with GitHub, kept in the OS keychain.
- * `highr login --app`: GitHub sign-in with the ShowOffer Tech GitHub App (device flow).
+ * `highr login --app`: GitHub sign-in with the Highr Reports GitHub App (device flow).
  * `highr logout`: removes it. `highr status`: says which token source is in use.
  * `highr render`: a scan drawn as one image per widget, for a GitHub README (`action.yml`).
  *
@@ -100,7 +100,7 @@ async function loginApp(): Promise<void> {
     },
   });
   keychainStore().set(stored);
-  say(`${SAVED} It sees only the accounts where the ShowOffer Tech GitHub App is installed.`);
+  say(`${SAVED} It sees only the accounts where the Highr Reports GitHub App is installed.`);
 }
 
 async function status(): Promise<void> {

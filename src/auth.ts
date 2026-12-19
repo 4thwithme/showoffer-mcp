@@ -3,7 +3,7 @@
  *
  * 1. The OS keychain (macOS Keychain, Windows Credential Manager, Linux Secret Service), filled
  *    by `highr login`: a personal access token (sees every repository it can read), or with
- *    `--app` a ShowOffer Tech GitHub App token (device flow; sees only the accounts where the app
+ *    `--app` a Highr Reports GitHub App token (device flow; sees only the accounts where the app
  *    is installed). The token is never in a file, a config or a command line.
  * 2. `GITHUB_TOKEN` in the environment, for CI and for people who choose it. It sits in plain
  *    text in the MCP client's config file.
@@ -18,7 +18,7 @@ import { Entry } from '@napi-rs/keyring';
 
 import { envValue } from './env.ts';
 
-/** The ShowOffer Tech GitHub App (prod). Public: a client id is not a secret. */
+/** The Highr Reports GitHub App (prod). Public: a client id is not a secret. */
 export const GITHUB_APP_CLIENT_ID = 'Iv23liVscE7POuNPRu8z';
 
 const KEYCHAIN_SERVICE = 'highr';
@@ -169,7 +169,7 @@ export function tokenKind(token: string): string {
     return 'personal access token';
   }
   if (token.startsWith('ghu_')) {
-    return 'ShowOffer Tech GitHub App';
+    return 'Highr Reports GitHub App';
   }
   if (token.startsWith('gho_')) {
     return 'OAuth token';
