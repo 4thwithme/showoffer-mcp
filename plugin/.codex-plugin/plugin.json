@@ -8,7 +8,7 @@
     "url": "https://highr.tech"
   },
   "homepage": "https://highr.tech?utm_source=mcp&utm_medium=plugin&utm_campaign=codex",
-  "repository": "https://github.com/4thwithme/showoffer-mcp",
+  "repository": "https://github.com/highr-tech/showoffer-mcp",
   "license": "MIT",
   "keywords": [
     "github",
@@ -23,12 +23,12 @@
   "interface": {
     "displayName": "Highr",
     "shortDescription": "GitHub stats as a shareable report",
-    "longDescription": "What it does\nTurn your own GitHub activity into numbers and a report you can share. Highr reads your pull requests, reviews, commits and contribution calendar, read-only, and compares them with the period before: PRs merged, reviews given, time to merge, time to first review, review response, PR size and merge rate.\n\nReports\nAsk for the report you need: a card for a quick look, a social post image for LinkedIn or X, a one page report for a self-review or 1:1, or the full report and dossier (PNG pages and a PDF) for a promotion case. Presets: Standard, 2026 in numbers, Shipper, Collaborator. The skill picks the period, format and preset for your goal and explains any metric.\n\nPrivacy\nEverything runs on your computer. Your token goes only to api.github.com; no GitHub data, report or usage data reaches Highr. Sign in once with npx highr login (OS keychain), or use the GitHub CLI.\n\nLinks\nOpen source (MIT): https://github.com/4thwithme/showoffer-mcp. More widgets and posts on https://highr.tech/report-generator.",
+    "longDescription": "What it does\nTurn your own GitHub activity into numbers and a report you can share. Highr reads your pull requests, reviews, commits and contribution calendar, read-only, and compares them with the period before: PRs merged, reviews given, time to merge, time to first review, review response, PR size and merge rate.\n\nReports\nAsk for the report you need: a card for a quick look, a social post image for LinkedIn or X, a one page report for a self-review or 1:1, or the full report and dossier (PNG pages and a PDF) for a promotion case. Presets: Standard, 2026 in numbers, Shipper, Collaborator. The skill picks the period, format and preset for your goal and explains any metric.\n\nPrivacy\nEverything runs on your computer. Your token goes only to api.github.com; no GitHub data, report or usage data reaches Highr. Sign in once with npx highr login (OS keychain), or use the GitHub CLI.\n\nLinks\nOpen source (MIT): https://github.com/highr-tech/showoffer-mcp. More widgets and posts on https://highr.tech/report-generator.",
     "developerName": "Highr",
     "category": "Productivity",
     "capabilities": ["Interactive", "Read"],
     "websiteURL": "https://highr.tech?utm_source=mcp&utm_medium=plugin&utm_campaign=codex",
-    "supportURL": "https://github.com/4thwithme/showoffer-mcp/issues",
+    "supportURL": "https://github.com/highr-tech/showoffer-mcp/issues",
     "privacyPolicyURL": "https://highr.tech/privacy",
     "composerIcon": "./assets/icon-small.svg",
     "logo": "./assets/icon.png",

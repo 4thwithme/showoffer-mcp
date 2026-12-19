@@ -33,7 +33,7 @@ No token, GitHub data, report or usage data reaches Highr. Full policy: [highr.t
 
 ## Links
 
-- Source and setup for other clients: [github.com/4thwithme/showoffer-mcp](https://github.com/4thwithme/showoffer-mcp)
+- Source and setup for other clients: [github.com/highr-tech/showoffer-mcp](https://github.com/highr-tech/showoffer-mcp)
 - Report generator: [highr.tech/report-generator](https://highr.tech/report-generator)
 - Contact: feedback@highr.tech
 

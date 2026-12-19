@@ -34,7 +34,7 @@ Drawn as the same report as [highr.tech](https://highr.tech/?utm_source=github&u
 Use it for self-reviews, performance reviews, promotion cases, 1:1 prep, a CV, or a "GitHub wrapped" post.
 
 > [!NOTE]
-> Highr was ShowOffer until December 2026. The old npm package `showoffer` stops at 0.1.9. `highr` reads the token that `showoffer login` saved, and the old `SHOWOFFER_OUT` and `SHOWOFFER_CHROME` still work. In a client config, put `highr` in place of `showoffer`. The plugin: `claude plugin marketplace add 4thwithme/showoffer-mcp`, then `claude plugin install highr@highr`.
+> Highr was ShowOffer until December 2026. The old npm package `showoffer` stops at 0.1.9. `highr` reads the token that `showoffer login` saved, and the old `SHOWOFFER_OUT` and `SHOWOFFER_CHROME` still work. In a client config, put `highr` in place of `showoffer`. The plugin: `claude plugin marketplace add highr-tech/showoffer-mcp`, then `claude plugin install highr@highr`.
 
 ## Install
 
@@ -63,21 +63,21 @@ You need [Node.js 22+](https://nodejs.org). Chrome, Edge, Brave or Chromium draw
 The plugin adds the server and a skill, `github-review-stats`, that picks the period, format and preset for a self-review, promotion case, CV or post.
 
 ```bash
-claude plugin marketplace add 4thwithme/showoffer-mcp
+claude plugin marketplace add highr-tech/showoffer-mcp
 ```
 
 ```bash
 claude plugin install highr@highr
 ```
 
-In a session, `/plugin install highr --marketplace 4thwithme/showoffer-mcp` does both in one step. Save a token with `npx highr login` first, as in step 1 above.
+In a session, `/plugin install highr --marketplace highr-tech/showoffer-mcp` does both in one step. Save a token with `npx highr login` first, as in step 1 above.
 
 ### ChatGPT desktop app and Codex
 
 The same plugin (server and skill) installs in the ChatGPT desktop app, which includes Codex. Local plugins run in the desktop app only, not on chatgpt.com.
 
 ```bash
-codex plugin marketplace add 4thwithme/showoffer-mcp
+codex plugin marketplace add highr-tech/showoffer-mcp
 ```
 
 ```bash
@@ -90,7 +90,7 @@ Without the Codex CLI, use the copy inside the app: `/Applications/ChatGPT.app/C
 
 One file, no terminal and no config file. It works on macOS and Windows.
 
-1. Download [`highr.mcpb`](https://github.com/4thwithme/showoffer-mcp/releases/latest/download/highr.mcpb) from the latest release.
+1. Download [`highr.mcpb`](https://github.com/highr-tech/showoffer-mcp/releases/latest/download/highr.mcpb) from the latest release.
 2. Double-click it, or drag it into **Claude Desktop → Settings → Extensions**, then click **Install**.
 3. Paste a [personal access token](https://github.com/settings/tokens/new?scopes=repo,read:org,read:user&description=Highr%20MCP) (classic, scopes `repo`, `read:org`, `read:user`) into **GitHub token**. Claude keeps it in your OS keychain. Leave it empty if you saved one with `npx highr login`.
 4. Pick the **Report folder** for the PNG and PDF files (default: Downloads), turn the extension on and ask: _"Make my GitHub report for the last 12 months, one page, with legends."_
@@ -186,7 +186,7 @@ Your report as images in your GitHub profile README, drawn again every week by a
      widgets:
        runs-on: ubuntu-latest
        steps:
-         - uses: 4thwithme/showoffer-mcp@v0.2.0
+         - uses: highr-tech/showoffer-mcp@v0.2.0
            with:
              timezone: Europe/Madrid
              theme: auto # or light, dark
@@ -200,7 +200,7 @@ The images are on the branch `highr-widgets`, which each run replaces. With `the
 
 The default token sees public work only, and you need nothing else for it. To count private work, make a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with **read-only** access to Contents, Issues, Pull requests and Commit statuses. Save it as the secret `HIGHR_TOKEN` and add `token: ${{ secrets.HIGHR_TOKEN }}`. It covers one owner: you or one organization. A classic token with the `repo` scope reads all owners, but it can also write to every repository you have, so use it only when you need that, and with an end date. Names of private repositories, organizations and people stay hidden unless you set `show-names: true`; counts are shown.
 
-**What runs with your token.** Only our own program: the Action installs no packages, and it stops when the program's hash is not the expected one. The token goes to `api.github.com` only. To allow no change at all, write the commit of the release in place of the tag: `uses: 4thwithme/showoffer-mcp@<commit>`.
+**What runs with your token.** Only our own program: the Action installs no packages, and it stops when the program's hash is not the expected one. The token goes to `api.github.com` only. To allow no change at all, write the commit of the release in place of the tag: `uses: highr-tech/showoffer-mcp@<commit>`.
 
 The same on your machine: `npx highr render --help`.
 
@@ -227,8 +227,8 @@ The server takes the first token it finds, in this order:
 | Official MCP Registry    | [`io.github.4thwithme/highr`](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.4thwithme/highr)     | Listed                       |
 | Glama                    | [glama.ai/mcp/servers/4thwithme/showoffer-mcp](https://glama.ai/mcp/servers/4thwithme/showoffer-mcp)                    | Listed                       |
 | npm                      | [npmjs.com/package/highr](https://www.npmjs.com/package/highr)                                                          | Published                    |
-| Claude Code plugin       | [`highr@highr`](https://github.com/4thwithme/showoffer-mcp/tree/main/plugin)                                            | Published                    |
-| ChatGPT and Codex plugin | [`highr@highr`](https://github.com/4thwithme/showoffer-mcp/tree/main/plugin/.codex-plugin)                              | Published                    |
+| Claude Code plugin       | [`highr@highr`](https://github.com/highr-tech/showoffer-mcp/tree/main/plugin)                                            | Published                    |
+| ChatGPT and Codex plugin | [`highr@highr`](https://github.com/highr-tech/showoffer-mcp/tree/main/plugin/.codex-plugin)                              | Published                    |
 | Awesome MCP Servers      | [punkpeye/awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers#version-control)                         | In review                    |
 | TensorBlock MCP Index    | [TensorBlock/awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/version-control.md) | Listed                       |
 | Awesome MCP List         | [MobinX/awesome-mcp-list](https://github.com/MobinX/awesome-mcp-list#-developer-tools)                                  | In review                    |
@@ -318,7 +318,7 @@ Nothing reaches Highr: no token, no GitHub data, no reports and no usage data. T
 - **Your files.** Reports can name private repositories. The report folder is made with mode `0700` and each file with mode `0600`. The server refuses a folder that is a link or that another user owns.
 - **Access.** With `highr login`, the server sees what your personal access token can read. With `highr login --app`, it sees the accounts where you install the Highr Reports GitHub App. The login checks a pasted token only with `api.github.com` and never prints it.
 
-You can report a security problem through [GitHub private reporting](https://github.com/4thwithme/showoffer-mcp/security/advisories/new).
+You can report a security problem through [GitHub private reporting](https://github.com/highr-tech/showoffer-mcp/security/advisories/new).
 
 ## FAQ
 
