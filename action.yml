@@ -51,7 +51,7 @@ runs:
       shell: bash
       env:
         VERSION: 0.2.0
-        SHA512: 55f5ac075a6778a5c57dcc8b5f8a6388120b1947c847f91f93dcc862b4525b988a7db328983908efe9c226ce3783077699540062ff33d8c83403340bea06a677
+        SHA512: 4e9507f599ab5b3cd9f73d7ca17fcb6b27eb31de05f27d5992612ab82a8287de69edc3024b98ee88e68a6ea5956c6d931decb271741f55292fbff191c3cd514c
       run: |
         dir=$(mktemp -d "$RUNNER_TEMP/highr-program-XXXXXX")
         curl -fsSL --proto '=https' --retry 5 --retry-all-errors -o "$dir/p.tgz" "https://registry.npmjs.org/highr/-/highr-$VERSION.tgz"

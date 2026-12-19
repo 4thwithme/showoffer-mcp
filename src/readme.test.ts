@@ -12,10 +12,12 @@ import { renderWidgets, type WidgetImage } from './pages.ts';
 import { ACTION_LINK, README_LINK, readmeSnippet, runRender } from './readme.ts';
 import { runScan } from './scan.ts';
 
+import type * as Catalog from './catalog.ts';
+
 vi.mock('./scan.ts', () => ({ runScan: vi.fn() }));
 vi.mock('./pages.ts', () => ({ renderWidgets: vi.fn() }));
 vi.mock('./catalog.ts', async (original) => ({
-  ...(await original<typeof import('./catalog.ts')>()),
+  ...(await original<typeof Catalog>()),
   loadCatalog: vi.fn(),
 }));
 

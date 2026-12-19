@@ -99,11 +99,15 @@ async function quietly(
       err instanceof GitHubRequestError
         ? ` (${[...(err.status === null ? [] : [`HTTP ${String(err.status)}`]), ...err.errorTypes].join(', ')})`
         : '';
+    // No `cause`: it would hold GitHub's own words, and an Action's log is public.
+    // eslint-disable-next-line preserve-caught-error
     throw new Error(
       `The GitHub scan failed${detail === ' ()' ? '' : detail}. Check the token: it may be wrong, expired or without access. Run \`npx highr render\` on your machine to see GitHub's own message.`,
     );
   } finally {
     console.warn = warn;
+    // `console.warn` above sets it while `run` works; the rule does not see that.
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     if (partial) {
       say('Note: GitHub left out data that this token may not read.');
     }

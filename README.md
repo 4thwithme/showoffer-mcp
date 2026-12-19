@@ -42,10 +42,6 @@ You need [Node.js 22+](https://nodejs.org). Chrome, Edge, Brave or Chromium draw
 
 ### Claude Code (CLI)
 
-<img src="docs/install-claude-code.gif" width="860" alt="Install in Claude Code: npx highr login with a personal access token, claude mcp add highr, then ask for a report">
-
-<sub>[Watch as MP4](docs/install-claude-code.mp4)</sub>
-
 1. Save a GitHub token, once:
 
    ```bash
@@ -63,10 +59,6 @@ You need [Node.js 22+](https://nodejs.org). Chrome, Edge, Brave or Chromium draw
 3. Start `claude` and ask: _"Make my GitHub report for the last 12 months as a social post, year preset."_
 
 ### Claude Code plugin
-
-<img src="docs/install-claude-code-plugin.gif" width="860" alt="Install the Claude Code plugin: npx highr login, claude plugin marketplace add 4thwithme/showoffer-mcp, claude plugin install highr@highr, then ask for a self-review report">
-
-<sub>[Watch as MP4](docs/install-claude-code-plugin.mp4)</sub>
 
 The plugin adds the server and a skill, `github-review-stats`, that picks the period, format and preset for a self-review, promotion case, CV or post.
 
@@ -106,10 +98,6 @@ One file, no terminal and no config file. It works on macOS and Windows.
 The extension runs the same server on Claude Desktop's own Node.js.
 
 ### Claude Desktop (config file)
-
-<img src="docs/install-claude-desktop.gif" width="860" alt="Install in Claude Desktop: save a token, Settings, Developer, Edit Config, add highr, ask for a report">
-
-<sub>[Watch as MP4](docs/install-claude-desktop.mp4)</sub>
 
 1. Save a GitHub token once, in a terminal: `npx highr login`.
 2. In Claude Desktop, open **Settings → Developer → Edit Config**.
