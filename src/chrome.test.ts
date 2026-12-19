@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { launchChrome } from './chrome.ts';
+import { launchChrome, withoutSecrets } from './chrome.ts';
 import { FIXTURE_SCAN } from './fixture.ts';
 import { NoChromeError, renderPages, renderWidgets } from './pages.ts';
 import { serveFolder } from './static.ts';
@@ -330,4 +330,17 @@ describe.skipIf(process.platform === 'win32')('renderWidgets', () => {
       { ...box, scale: 1 },
     ]);
   });
+});
+
+it('gives Chrome no token', () => {
+  const env = {
+    PATH: '/bin',
+    HOME: '/home/x',
+    GITHUB_TOKEN: 'a',
+    gh_token: 'b',
+    ACTIONS_RUNTIME_URL: 'c',
+    AWS_SECRET_ACCESS_KEY: 'd',
+    MY_API_KEY: 'e',
+  };
+  expect(withoutSecrets(env)).toEqual({ PATH: '/bin', HOME: '/home/x' });
 });

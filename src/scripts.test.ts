@@ -228,12 +228,14 @@ describe('build', () => {
   it('bundles our code into one program and leaves npm packages as imports', async () => {
     await put('src/cli.ts', "import { z } from 'zod';\nimport { a } from './a.ts';\nz.parse(a);\n");
     await put('src/a.ts', "export const a: string = 'our own code';\n");
+    await put('src/action.ts', "import { a } from './a.ts';\nconsole.log(a);\n");
     await put('dist/old.js', 'left from the last build');
     await import('../scripts/build.ts');
     const cli = await readFile('dist/cli.js', 'utf8');
     expect(cli.startsWith('#!/usr/bin/env node\n')).toBe(true);
     expect(cli).toContain('our own code');
     expect(cli).toMatch(/from "zod"/);
+    expect(await readFile('dist/action.js', 'utf8')).toContain('our own code');
     await expect(stat('dist/old.js')).rejects.toThrow();
     if (process.platform !== 'win32') {
       expect((await stat('dist/cli.js')).mode & 0o777).toBe(0o755);

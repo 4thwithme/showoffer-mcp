@@ -190,12 +190,12 @@ Your report as images in your GitHub profile README, drawn again every week by a
      schedule: [{ cron: '17 5 * * 1' }] # Mondays; every day: '17 5 * * *'
      workflow_dispatch:
    permissions:
-     contents: write
+     contents: write # only to save the images in this repository
    jobs:
      widgets:
        runs-on: ubuntu-latest
        steps:
-         - uses: 4thwithme/showoffer-mcp@v0.1.8
+         - uses: 4thwithme/showoffer-mcp@v0.1.9
            with:
              timezone: Europe/Madrid
              theme: auto # or light, dark
@@ -205,7 +205,11 @@ Your report as images in your GitHub profile README, drawn again every week by a
 2. Run it once: **Actions → Highr widgets → Run workflow**.
 3. Open the run, copy the lines under **Paste this into your README**, and paste them.
 
-The images are on the branch `highr-widgets`, which each run replaces. With `theme: auto` each widget is drawn light and dark, and GitHub shows the one that fits the reader's theme. The default token sees public work only. To count private work, save a [personal access token](https://github.com/settings/tokens/new?scopes=repo,read:org,read:user&description=Highr%20widgets) as the secret `HIGHR_TOKEN` and add `token: ${{ secrets.HIGHR_TOKEN }}`. Names of private repositories, organizations and people stay hidden unless you set `show-names: true`; counts are shown.
+The images are on the branch `highr-widgets`, which each run replaces. With `theme: auto` each widget is drawn light and dark, and GitHub shows the one that fits the reader's theme. A branch with other work on it is never replaced: the run stops.
+
+The default token sees public work only, and you need nothing else for it. To count private work, make a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with **read-only** access to Contents, Issues, Pull requests and Commit statuses. Save it as the secret `HIGHR_TOKEN` and add `token: ${{ secrets.HIGHR_TOKEN }}`. It covers one owner: you or one organization. A classic token with the `repo` scope reads all owners, but it can also write to every repository you have, so use it only when you need that, and with an end date. Names of private repositories, organizations and people stay hidden unless you set `show-names: true`; counts are shown.
+
+**What runs with your token.** Only our own program: the Action installs no packages, and it stops when the program's hash is not the expected one. The token goes to `api.github.com` only. To allow no change at all, write the commit of the release in place of the tag: `uses: 4thwithme/showoffer-mcp@<commit>`.
 
 The same on your machine: `npx showoffer render --help`.
 

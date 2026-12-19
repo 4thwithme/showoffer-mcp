@@ -3,8 +3,8 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { asUser } from './asUser.ts';
-import { defaultTokenDeps, resolveToken, type TokenDeps } from './auth.ts';
 import { loadCatalog, PRESET_NAMES, presetStyle } from './catalog.ts';
+import { GitHubRequestError } from './github/client.ts';
 import { redactScan } from './github/redact.ts';
 import { renderWidgets, type ThemeName, type WidgetImage } from './pages.ts';
 import { runScan } from './scan.ts';
@@ -12,6 +12,7 @@ import { DEFAULT_WIDGETS, parseWidgets } from './widgets.ts';
 
 import type { GraphqlFn } from './github/client.ts';
 import type { PeriodPresetId } from './github/period.ts';
+import type { ScanResult } from './github/types.ts';
 
 const PERIODS = ['3m', '6m', '12m', 'ytd', '2y', '5y'] as const satisfies readonly PeriodPresetId[];
 
@@ -71,8 +72,42 @@ export function readmeSnippet(
 }
 
 export interface RenderDeps {
-  readonly tokenDeps?: TokenDeps;
+  /** Asked only when everything else is fine; throws with what to do when there is none. */
+  readonly token: () => Promise<string>;
+  /**
+   * The output is public (the log of a GitHub Action): GitHub's own messages are not repeated,
+   * because they can name a private organization or repository.
+   */
+  readonly publicLog?: boolean;
   readonly graphqlFn?: GraphqlFn;
+}
+
+/** Runs a scan and says that GitHub complained, with a number or a type, never its words. */
+async function quietly(
+  run: () => Promise<ScanResult>,
+  say: (line: string) => void,
+): Promise<ScanResult> {
+  const warn = console.warn;
+  let partial = false;
+  console.warn = () => {
+    partial = true;
+  };
+  try {
+    return await run();
+  } catch (err) {
+    const detail =
+      err instanceof GitHubRequestError
+        ? ` (${[...(err.status === null ? [] : [`HTTP ${String(err.status)}`]), ...err.errorTypes].join(', ')})`
+        : '';
+    throw new Error(
+      `The GitHub scan failed${detail === ' ()' ? '' : detail}. Check the token: it may be wrong, expired or without access. Run \`npx showoffer render\` on your machine to see GitHub's own message.`,
+    );
+  } finally {
+    console.warn = warn;
+    if (partial) {
+      say('Note: GitHub left out data that this token may not read.');
+    }
+  }
 }
 
 /**
@@ -82,7 +117,7 @@ export interface RenderDeps {
 export async function runRender(
   args: readonly string[],
   say: (line: string) => void,
-  deps: RenderDeps = {},
+  deps: RenderDeps,
 ): Promise<void> {
   const { values } = parseArgs({
     args: [...args],
@@ -127,12 +162,10 @@ export async function runRender(
   if (unknown.length > 0) {
     throw new Error(`No such widget: ${unknown.join(', ')}.`);
   }
-  const token = await resolveToken(deps.tokenDeps ?? defaultTokenDeps());
-  if (!token.ok) {
-    throw new Error(token.message);
-  }
+  const token = await deps.token();
   say('Scanning GitHub. This takes a few minutes.');
-  const scan = await runScan(token.token, { period }, transport);
+  const run = async (): Promise<ScanResult> => runScan(token, { period }, transport);
+  const scan = await (deps.publicLog === true ? quietly(run, say) : run());
   say(
     `Read @${scan.viewer.login}: ${String(scan.scope.repos.length)} repositories, ${String(scan.requestCount)} requests.`,
   );

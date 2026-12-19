@@ -61,6 +61,13 @@ export interface Cdp {
   readonly close: () => Promise<void>;
 }
 
+/** The environment for Chrome: it draws a local page and has no use for a token. */
+export function withoutSecrets(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  return Object.fromEntries(
+    Object.entries(env).filter(([key]) => !/TOKEN|SECRET|PASSWORD|_KEY$|^ACTIONS_/i.test(key)),
+  );
+}
+
 /**
  * Starts headless Chrome and opens a DevTools session on a new page. DevTools runs over a
  * pipe to this process only (`--remote-debugging-pipe`), never a network port: no other
@@ -84,7 +91,7 @@ export async function launchChrome(binary: string): Promise<Cdp> {
       'about:blank',
     ],
     // fd 3: our commands to Chrome; fd 4: Chrome's answers. Messages end with a NUL byte.
-    { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] },
+    { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'], env: withoutSecrets(process.env) },
   );
   const stop = async (): Promise<void> => {
     child.kill();

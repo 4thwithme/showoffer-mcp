@@ -40,9 +40,28 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-node@v5
+    # Everything that runs here is fixed: this commit, the action below by its commit, and our
+    # program by its hash. Nothing is installed, so no other package runs next to the token.
+    - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
       with:
         node-version: 22
+        package-manager-cache: false
+
+    - name: Get the program and check its hash
+      shell: bash
+      env:
+        VERSION: 0.1.9
+        SHA512: cc613dd25521d4ffa42b3196b3aca5be4aa176482d66aec800e1f49c48b4d567ba0992653d3d442fac0f5a31343d7accf4be56451fc855d4344504f51e1b9860
+      run: |
+        dir=$(mktemp -d "$RUNNER_TEMP/highr-program-XXXXXX")
+        curl -fsSL --proto '=https' --retry 5 --retry-all-errors -o "$dir/p.tgz" "https://registry.npmjs.org/showoffer/-/showoffer-$VERSION.tgz"
+        if ! echo "$SHA512  $dir/p.tgz" | sha512sum --check --status; then
+          echo "::error::The program is not the one this version was made with. Nothing was run."
+          exit 1
+        fi
+        tar -xzf "$dir/p.tgz" -C "$dir"
+        echo "HIGHR_PROGRAM=$dir/package/dist/action.js" >> "$GITHUB_ENV"
+        echo "HIGHR_OUT=$dir/images" >> "$GITHUB_ENV"
 
     # The first start of Chrome on a fresh runner is slow: load it once before the drawing needs it.
     # Its own program, not the /usr/bin script around it, as the drawing talks to it over a pipe.
@@ -53,8 +72,17 @@ runs:
         if [ -x "$chrome" ]; then
           echo "SHOWOFFER_CHROME=$chrome" >> "$GITHUB_ENV"
           "$chrome" --version
-          time timeout 90 "$chrome" --headless=new --user-data-dir="$(mktemp -d)" --dump-dom about:blank || echo "::warning::Chrome did not finish its first start."
+          timeout 90 "$chrome" --headless=new --user-data-dir="$(mktemp -d)" --dump-dom about:blank >/dev/null 2>&1 || echo "::warning::Chrome did not finish its first start."
         fi
+
+    # Before the scan, so a wrong branch fails at once.
+    - name: Check the branch for the images
+      shell: bash
+      env:
+        PUSH_TOKEN: ${{ github.token }}
+        WORKFLOW_BRANCH: ${{ github.ref_name }}
+        BRANCH: ${{ inputs.branch }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/branch.sh" check
 
     - name: Draw the widgets
       shell: bash
@@ -69,15 +97,13 @@ runs:
         LEGENDS: ${{ inputs.legends }}
         SHOW_NAMES: ${{ inputs.show-names }}
         BRANCH: ${{ inputs.branch }}
-        OUT: ${{ runner.temp }}/highr-widgets
-        VERSION: 0.1.8
       run: |
-        args=(--user "$LOGIN" --period "$PERIOD" --preset "$PRESET" --theme "$THEME" --out "$OUT")
-        args+=(--base-url "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$BRANCH")
-        if [ -n "$WIDGETS" ]; then args+=(--widgets "$WIDGETS"); fi
+        args=("--user=$LOGIN" "--period=$PERIOD" "--preset=$PRESET" "--theme=$THEME" "--out=$HIGHR_OUT")
+        args+=("--base-url=https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$BRANCH")
+        if [ -n "$WIDGETS" ]; then args+=("--widgets=$WIDGETS"); fi
         if [ "$LEGENDS" != "true" ]; then args+=(--no-legends); fi
         if [ "$SHOW_NAMES" = "true" ]; then args+=(--show-names); fi
-        npx --yes "showoffer@$VERSION" render "${args[@]}"
+        node "$HIGHR_PROGRAM" "${args[@]}"
 
     - name: Put the images on their own branch
       shell: bash
@@ -85,24 +111,11 @@ runs:
         PUSH_TOKEN: ${{ github.token }}
         WORKFLOW_BRANCH: ${{ github.ref_name }}
         BRANCH: ${{ inputs.branch }}
-        OUT: ${{ runner.temp }}/highr-widgets
       run: |
-        if [ -z "$BRANCH" ] || [ "$BRANCH" = "$WORKFLOW_BRANCH" ] || [ "$BRANCH" = "main" ] || [ "$BRANCH" = "master" ]; then
-          echo "::error::The images need a branch of their own: each run replaces it."
-          exit 1
-        fi
-        cd "$OUT"
-        git init -q -b "$BRANCH"
-        git config user.name "github-actions[bot]"
-        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-        git add .
-        git commit -q -m "Update Highr widgets"
-        auth=$(printf 'x-access-token:%s' "$PUSH_TOKEN" | base64 -w0)
-        echo "::add-mask::$auth"
-        git -c "http.extraheader=AUTHORIZATION: basic $auth" push -q -f "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$BRANCH"
+        bash "$GITHUB_ACTION_PATH/scripts/branch.sh" push
         {
           echo "### Paste this into your README"
           echo '```html'
-          cat README.md
+          cat "$HIGHR_OUT/README.md"
           echo '```'
         } >> "$GITHUB_STEP_SUMMARY"

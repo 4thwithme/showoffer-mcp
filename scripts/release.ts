@@ -21,6 +21,10 @@ run('pnpm', ['exec', 'tsc', '-p', 'tsconfig.json']);
 run('pnpm', ['exec', 'vitest', 'run']);
 run('node', ['scripts/build.ts']);
 run('node', ['dist/cli.js', '--version']);
+// The GitHub Action runs only the package whose hash is in action.yml: a package that differs from
+// the committed hash must not go out. Commit the new action.yml, then release.
+run('node', ['scripts/pin.ts']);
+run('git', ['diff', '--exit-code', '--', 'action.yml']);
 run(
   'npm',
   publish ? ['publish', '--access', 'public'] : ['publish', '--dry-run', '--access', 'public'],

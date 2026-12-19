@@ -129,7 +129,15 @@ async function main(): Promise<void> {
       await status();
       return;
     case 'render':
-      await runRender(process.argv.slice(3), say);
+      await runRender(process.argv.slice(3), say, {
+        token: async () => {
+          const t = await resolveToken(defaultTokenDeps());
+          if (!t.ok) {
+            throw new Error(t.message);
+          }
+          return t.token;
+        },
+      });
       return;
     case '--version':
     case '-v':
