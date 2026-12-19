@@ -40,9 +40,21 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-node@v4
+    - uses: actions/setup-node@v5
       with:
         node-version: 22
+
+    # The first start of Chrome on a fresh runner is slow: load it once before the drawing needs it.
+    # Its own program, not the /usr/bin script around it, as the drawing talks to it over a pipe.
+    - name: Start Chrome once
+      shell: bash
+      run: |
+        chrome=/opt/google/chrome/chrome
+        if [ -x "$chrome" ]; then
+          echo "SHOWOFFER_CHROME=$chrome" >> "$GITHUB_ENV"
+          "$chrome" --version
+          time timeout 90 "$chrome" --headless=new --user-data-dir="$(mktemp -d)" --dump-dom about:blank || echo "::warning::Chrome did not finish its first start."
+        fi
 
     - name: Draw the widgets
       shell: bash
